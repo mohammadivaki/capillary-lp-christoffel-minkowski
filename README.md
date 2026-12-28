@@ -42,10 +42,10 @@ The declarations below belong to the namespace `CapillaryLp`. The [proof guide](
 <details>
 <summary>§§1–2 · Main result, capillary geometry and area measures, pp. 2–10</summary>
 
-- [Theorem 1.1](CapillaryLp/LLNCap.lean#L76) · The [expanded statement](Verify.lean#L624-L662) includes the hypotheses on the datum, the translated Gauss map, the support function and both equations.
+- [Theorem 1.1](CapillaryLp/LLNCap.lean#L76) · The [expanded statement](Verify.lean#L672-L710) includes the hypotheses on the datum, the translated Gauss map, the support function and both equations.
 - [Definition 2.1](CapillaryLp/LocalSurface.lean#L44), [Definition 2.2](CapillaryLp/TranslatedGauss.lean#L41) and [Definition 2.3](CapillaryLp/WideMixed.lean#L58) · Capillary hypersurfaces, support functions and mixed volumes.
-- [Theorem 2.4 and Remark 2.5](CapillaryLp/WideParallel.lean#L92) and [Lemma 2.6](CapillaryLp/WideSteiner.lean#L37) · Parallel hypersurfaces and the local Steiner formula.
-- [Definition 2.7](CapillaryLp/AreaOnCap.lean#L72), [Remark 2.8](CapillaryLp/SurfaceBoundaryMeasure.lean#L82) and [Theorem 2.9](CapillaryLp/GraphTheorem.lean#L70) · Area measures and estimates for convex graphs.
+- [Theorem 2.4 and Remark 2.5](CapillaryLp/WideParallel.lean#L233) and [Lemma 2.6](CapillaryLp/WideSteiner.lean#L37) · Parallel hypersurfaces, the identity $s_{\Sigma_t}=s_\Sigma+t\ell$ and the local Steiner formula.
+- [Definition 2.7](CapillaryLp/AreaOnCap.lean#L72), [Remark 2.8](CapillaryLp/SurfaceBoundaryMeasure.lean#L82) and [Theorem 2.9](CapillaryLp/GraphTheorem.lean#L70) · Area measures and [estimates along segments](CapillaryLp/Graph.lean#L96) for convex graphs.
 
 </details>
 
@@ -93,9 +93,9 @@ With [elan](https://github.com/leanprover/elan) installed, run the following com
 
 The [toolchain](lean-toolchain) selects Lean 4.37.0. The [manifest](lake-manifest.json) pins [PaperLib](https://github.com/google-deepmind/formal-papers), [TauCeti](https://github.com/TauCetiProject/TauCeti) and [mathlib](https://github.com/leanprover-community/mathlib4).
 
-[Verify.lean](Verify.lean) checks all 8,376 declaration entries in 647 modules, traces 39 proofs and checks 191 declaration references in [formalization.yaml](formalization.yaml). The [dependency checks](Verify.lean#L534-L585) follow the proof of Theorem 1.1 through Lemma 4.1 for the family of data, Theorem 5.1 and Lemma 6.1. No proof contains `sorry` or `admit`. There are no custom axioms. The only axiom dependencies are `propext`, `Classical.choice` and `Quot.sound`.
+[Verify.lean](Verify.lean) checks all 8,410 declaration entries in 647 modules, traces 43 proofs and checks 212 declaration references in [formalization.yaml](formalization.yaml). The [dependency checks](Verify.lean#L580-L631) follow the proof of Theorem 1.1 through Lemma 4.1 for the family of data, Theorem 5.1 and Lemma 6.1. No proof contains `sorry` or `admit`. There are no custom axioms. The only axiom dependencies are `propext`, `Classical.choice` and `Quot.sound`.
 
-[Replay.lean](Replay.lean) rechecks 8,354 distinct declarations in the Lean kernel over the external imports. The remaining entries consist of 14 identical repetitions and 8 compiler-generated runtime implementations. The axiom audit includes the runtime implementations. See the [verification transcript](VERIFICATION.txt) and [checksums](SHA256SUMS).
+[Replay.lean](Replay.lean) rechecks 8,388 distinct declarations in the Lean kernel over the external imports. The remaining entries consist of 14 identical repetitions and 8 compiler-generated runtime implementations. The axiom audit includes the runtime implementations. See the [verification transcript](VERIFICATION.txt) and [checksums](SHA256SUMS).
 
 <details>
 <summary>Inspect the theorem statements and axioms in Lean</summary>

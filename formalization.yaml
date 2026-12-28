@@ -15,15 +15,15 @@ formalization:
   mathlib_rev: "b19a33db3379b26e9dd8e640ee93c4f0548fca0a"
   library: "CapillaryLp"
   library_modules: 647
-  source_lines: 62498
+  source_lines: 62942
   numbered_items: 25
-  declaration_entries: 8376
-  theorem_entries: 6888
+  declaration_entries: 8410
+  theorem_entries: 6919
   identical_repetitions: 14
   runtime_implementations: 8
-  kernel_replayed: 8354
-  main_proofs_traced: 39
-  declaration_references_checked: 191
+  kernel_replayed: 8388
+  main_proofs_traced: 43
+  declaration_references_checked: 212
   sorry_count: 0
   admit_count: 0
   custom_axioms: []
@@ -78,6 +78,36 @@ results:
     declarations:
       - name: "CapillaryLp.Wide.theorem_2_4"
         file: "CapillaryLp/WideParallel.lean"
+      - name: "CapillaryLp.theorem_2_4_surface"
+        file: "CapillaryLp/SurfaceParallel.lean"
+      - name: "CapillaryLp.Wide.chart_offset_inj_principal"
+        file: "CapillaryLp/OffsetImmersion.lean"
+      - name: "CapillaryLp.Wide.offset_inner"
+        file: "CapillaryLp/WideSupport.lean"
+      - name: "CapillaryLp.Wide.offset_injective_of_angle"
+        file: "CapillaryLp/WideSupport.lean"
+      - name: "CapillaryLp.Wide.normal_inj"
+        file: "CapillaryLp/NormalRange.lean"
+      - name: "CapillaryLp.Wide.offset_shifted_support"
+        file: "CapillaryLp/WideCut.lean"
+      - name: "CapillaryLp.Wide.cut_above"
+        file: "CapillaryLp/WideCut.lean"
+      - name: "CapillaryLp.Wide.mem_of_cap_support"
+        file: "CapillaryLp/WideCut.lean"
+      - name: "CapillaryLp.Wide.shifted_decomposition"
+        file: "CapillaryLp/WideProjection.lean"
+      - name: "CapillaryLp.Wide.shifted_contact_above"
+        file: "CapillaryLp/WideProjection.lean"
+      - name: "CapillaryLp.Wide.offset_closure"
+        file: "CapillaryLp/WideParallel.lean"
+      - name: "CapillaryLp.Wide.offset_support_add"
+        file: "CapillaryLp/WideParallel.lean"
+      - name: "CapillaryLp.Wide.enlarged_support_add"
+        file: "CapillaryLp/WideParallel.lean"
+      - name: "CapillaryLp.Wide.eq_of_cap_support"
+        file: "CapillaryLp/WideParallel.lean"
+      - name: "CapillaryLp.Wide.cutBody_eq_enlarged"
+        file: "CapillaryLp/WideParallel.lean"
   - paper_ref: "Remark 2.5"
     page: 7
     declarations:
@@ -109,6 +139,18 @@ results:
     declarations:
       - name: "CapillaryLp.theorem_2_9_surface"
         file: "CapillaryLp/GraphTheorem.lean"
+      - name: "CapillaryLp.theorem_2_9"
+        file: "CapillaryLp/Cone.lean"
+      - name: "CapillaryLp.GraphSegment.integral"
+        file: "CapillaryLp/Graph.lean"
+      - name: "CapillaryLp.GraphSegment.abs_sub"
+        file: "CapillaryLp/Graph.lean"
+      - name: "CapillaryLp.GraphSegment.dist_bound"
+        file: "CapillaryLp/Graph.lean"
+      - name: "CapillaryLp.GraphSegment.disk_subset"
+        file: "CapillaryLp/Graph.lean"
+      - name: "CapillaryLp.GraphSegment.radial"
+        file: "CapillaryLp/Graph.lean"
   - paper_ref: "Lemma 3.1"
     page: 11
     declarations:

@@ -1,4 +1,6 @@
 import CapillaryLp.WideTransverse
+import CapillaryLp.PatchForms
+import Mathlib.Analysis.InnerProductSpace.Spectrum
 
 /-! # Immersion of the parallel surface and local coordinates -/
 noncomputable section
@@ -76,37 +78,122 @@ theorem chart_offset_inj (C : SurfaceChart Γ ν q) (θ : ℝ) (ht : 0 ≤ t) :
   rw [ha,inner_zero_left] at hp
   exact lt_irrefl _ hp
 
+theorem chart_second_symm (h : CapillarySurface θ Γ K ν) (hθ : Angle θ) (hq : q ∈ Γ)
+    (C : SurfaceChart Γ ν q) (a b : E n) :
+    ⟪fderiv ℝ C.X C.center a, fderiv ℝ C.N C.center b⟫ =
+      ⟪fderiv ℝ C.X C.center b, fderiv ℝ C.N C.center a⟫ := by
+  obtain ⟨Y,hY⟩ := parametrization h hθ
+  obtain ⟨x,hx,rfl⟩ := hY.surface.surjOn hq
+  obtain ⟨B,hB⟩ := hY.transition hx C
+  obtain ⟨a,rfl⟩ := B.surjective a
+  obtain ⟨b,rfl⟩ := B.surjective b
+  rw [(hB a).1,(hB b).2,(hB b).1,(hB a).2]
+  exact hY.second_symm hx a b
+
+/-- Step 2 of Theorem 2.4. The differential acts by 1 + t κᵢ in each principal direction. -/
+theorem chart_offset_inj_principal (h : CapillarySurface θ Γ K ν)
+    (hθ : Angle θ) (hq : q ∈ Γ) (C : SurfaceChart Γ ν q) (ht : 0 ≤ t) :
+    Function.Injective (fderiv ℝ (chartOffset C θ t) C.center) := by
+  let X := (fderiv ℝ C.X C.center).toLinearMap
+  let N := (fderiv ℝ C.N C.center).toLinearMap
+  let V := LinearMap.range X
+  let B : E n ≃ₗ[ℝ] V := LinearEquiv.ofInjective X C.inj_X
+  have hn (a : E n) : N a ∈ V :=
+    tangent_range (h.unit _ hq) C.inj_X C.tangent (C.tangentN a)
+  let A : V →ₗ[ℝ] V := (N.codRestrict V hn).comp B.symm.toLinearMap
+  have hA (a : E n) : (A (B a) : E (n+1)) = N a := by
+    change N (B.symm (B a)) = N a
+    rw [B.symm_apply_apply]
+  have hs : A.IsSymmetric := by
+    intro v w
+    obtain ⟨a,rfl⟩ := B.surjective v
+    obtain ⟨b,rfl⟩ := B.surjective w
+    change ⟪(A (B a) : E (n+1)), (B b : E (n+1))⟫ =
+      ⟪(B a : E (n+1)), (A (B b) : E (n+1))⟫
+    rw [hA,hA,real_inner_comm]
+    exact chart_second_symm h hθ hq C b a
+  have hpos (v : V) (hv : v ≠ 0) : 0 < ⟪v,A v⟫ := by
+    obtain ⟨a,rfl⟩ := B.surjective v
+    change 0 < ⟪(B a : E (n+1)),(A (B a) : E (n+1))⟫
+    rw [hA]
+    exact C.second a (fun ha => hv (by rw [ha,map_zero]))
+  have hd : Module.finrank ℝ V = n := by
+    rw [← B.finrank_eq,finrank_euclideanSpace_fin]
+  let e := hs.eigenvectorBasis hd
+  have hκ (i : Fin n) : 0 < hs.eigenvalues hd i := by
+    have hu := e.norm_eq_one i
+    have h₀ := hpos (e i) (norm_ne_zero_iff.mp (by rw [hu]; norm_num))
+    have hei : A (e i) = hs.eigenvalues hd i • e i := hs.apply_eigenvectorBasis hd i
+    rw [hei] at h₀
+    change 0 < ⟪(e i : E (n+1)),hs.eigenvalues hd i • (e i : E (n+1))⟫ at h₀
+    change ‖(e i : E (n+1))‖ = 1 at hu
+    rw [real_inner_smul_right,real_inner_self_eq_norm_sq,hu,one_pow,mul_one] at h₀
+    exact h₀
+  apply (injective_iff_map_eq_zero _).mpr
+  intro a ha
+  rw [chart_offset_deriv] at ha
+  have hzero : B a + t • A (B a) = 0 := by
+    apply Subtype.ext
+    change (B a : E (n+1)) + t • (A (B a) : E (n+1)) = 0
+    rw [hA]
+    exact ha
+  apply B.injective
+  rw [map_zero]
+  apply e.repr.injective
+  ext i
+  have hdφ : (1 + t * hs.eigenvalues hd i) * e.repr (B a) i = 0 := by
+    have hz := congrArg (fun v => e.repr v i) hzero
+    have hev : e.repr (A (B a)) i = hs.eigenvalues hd i * e.repr (B a) i :=
+      hs.eigenvectorBasis_apply_self_apply hd (B a) i
+    simp only [map_add,map_smul,map_zero,PiLp.add_apply,PiLp.smul_apply,PiLp.zero_apply,
+      smul_eq_mul,hev] at hz
+    rwa [add_mul,one_mul,mul_assoc]
+  have hp := add_pos_of_pos_of_nonneg zero_lt_one (mul_nonneg ht (hκ i).le)
+  rw [map_zero,PiLp.zero_apply]
+  exact (mul_eq_zero.mp hdφ).resolve_left hp.ne'
+
+/-- At the image of a point with supporting unit normal, transport its normal
+by the inverse of the offset map. -/
 def offsetNormal (K : Solid (n+1)) (ν : E (n+1) → E (n+1)) (θ t : ℝ) :=
-  ν ∘ (foot K ∘ raisedPoint θ t)
+  ν ∘ Function.invFunOn (capillaryOffset θ ν t) (normalLocus K ν)
 
 theorem offset_normal (h : CapillarySurface θ Γ K ν) (ht : 0 ≤ t) (hq : q ∈ Γ) :
     offsetNormal K ν θ t (capillaryOffset θ ν t q) = ν q :=
-  congrArg ν (offset_projection h ht hq)
+  congrArg ν ((offset_injective_on_locus K ν θ ht).leftInvOn_invFunOn
+    (subset_normalLocus h hq))
 
 theorem chart_offset_right (h : CapillarySurface θ Γ K ν) (ht : 0 ≤ t) (hq : q ∈ Γ)
     (C : SurfaceChart Γ ν q) {B : E (n+1) → E n}
     (hb : ∀ᶠ z in 𝓝 C.center, B (chartOffset C θ t z) = z) :
     ∀ᶠ y in 𝓝[capillaryOffset θ ν t '' Γ] (capillaryOffset θ ν t q),
       chartOffset C θ t (B y) = y ∧ C.N (B y) = offsetNormal K ν θ t y := by
-  let P := foot K ∘ raisedPoint θ t
-  have hp : MapsTo P (capillaryOffset θ ν t '' Γ) Γ := by
-    rintro _ ⟨z,hz,rfl⟩
-    rwa [show P (capillaryOffset θ ν t z) = z from offset_projection h ht hz]
-  have hc : Continuous P := (foot_cont K).comp (raisedPoint_cont _ _ _)
-  have hh := hc.continuousWithinAt (x:=capillaryOffset θ ν t q) |>.tendsto_nhdsWithin hp
-  rw [show P (capillaryOffset θ ν t q) = q from offset_projection h ht hq] at hh
   have hy := C.smoothY.continuousAt.continuousWithinAt (s:=Γ) |>.tendsto
   rw [C.coord] at hy
-  filter_upwards [hh.eventually C.right,hh.eventually (hy.eventually hb),
-    self_mem_nhdsWithin] with y he hg hm
+  have he : ∀ᶠ z in 𝓝[Γ] q,
+      chartOffset C θ t (B (capillaryOffset θ ν t z)) = capillaryOffset θ ν t z ∧
+        C.N (B (capillaryOffset θ ν t z)) = offsetNormal K ν θ t (capillaryOffset θ ν t z) := by
+    filter_upwards [C.right,hy.eventually hb,self_mem_nhdsWithin] with z hC hg hz
+    have hx : chartOffset C θ t (C.Y z) = capillaryOffset θ ν t z := by
+      rw [chartOffset,hC.1,hC.2]; rfl
+    rw [hx] at hg
+    rw [hg,hx,hC.2,offset_normal h ht hz]
+    exact ⟨rfl,rfl⟩
+  -- The continuous injection of the compact surface is an embedding.
+  rw [eventually_nhdsWithin_iff] at he
+  obtain ⟨U,hU,ho,hqU⟩ := _root_.mem_nhds_iff.mp he
+  have hc : ContinuousOn (capillaryOffset θ ν t) Γ :=
+    continuousOn_id.add ((h.normal_cont.sub continuousOn_const).const_smul t)
+  have hc' := (h.compact.diff ho).image_of_continuousOn (hc.mono sdiff_subset)
+  have hn : capillaryOffset θ ν t q ∉ capillaryOffset θ ν t '' (Γ \ U) := by
+    rintro ⟨z,hz,hz'⟩
+    exact hz.2 ((offset_injective h ht hz.1 hq hz').symm ▸ hqU)
+  filter_upwards [(hc'.isClosed.isOpen_compl.eventually_mem hn).filter_mono nhdsWithin_le_nhds,
+    self_mem_nhdsWithin] with y hy' hm
   obtain ⟨z,hz,rfl⟩ := hm
-  rw [show P (capillaryOffset θ ν t z) = z from offset_projection h ht hz] at he hg
-  have hx : chartOffset C θ t (C.Y z) = capillaryOffset θ ν t z := by
-    rw [chartOffset,he.1,he.2]; rfl
-  rw [hx] at hg
-  rw [hg,hx,he.2,offset_normal h ht hz]
-  exact ⟨rfl,rfl⟩
-
+  have hzU : z ∈ U := by
+    by_contra hz'
+    exact hy' ⟨z,⟨hz,hz'⟩,rfl⟩
+  exact hU hzU hz
 
 end Wide
 

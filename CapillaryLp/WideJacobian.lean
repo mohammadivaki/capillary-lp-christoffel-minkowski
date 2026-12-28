@@ -1,6 +1,6 @@
 import CapillaryLp.FrameSplit
 import CapillaryLp.PatchPolynomial
-import CapillaryLp.WideParallel
+import CapillaryLp.OffsetImmersion
 
 /-! # The capillary local Steiner Jacobian at an arbitrary contact angle -/
 noncomputable section

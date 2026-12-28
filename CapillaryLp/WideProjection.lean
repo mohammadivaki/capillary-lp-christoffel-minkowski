@@ -1,6 +1,6 @@
 import CapillaryLp.WideBody
 
-/-! # The nearest-point projection of a point on the parallel boundary -/
+/-! # Supporting normals of the shifted parallel body -/
 noncomputable section
 
 open Set Metric Filter Topology
@@ -70,24 +70,88 @@ theorem shifted_gap (ht : 0 < t) (hq : q ∈ frontier (shiftedParallel K θ t)) 
   filter_upwards [hc.continuousAt.eventually (gt_mem_nhds hh)] with y hy
   exact (mem_shifted ht).mpr (le_of_lt hy)
 
+theorem shifted_convex (K : Solid (n+1)) (θ t : ℝ) :
+    Convex ℝ (shiftedParallel K θ t) := by
+  unfold shiftedParallel
+  refine Convex.add ?_ ((convex_closedBall _ _).smul t)
+  rw [show (fun q : E (n+1) => q - t • (Real.cos θ • vertical n)) =
+      (fun q => -(t • (Real.cos θ • vertical n)) + q) by
+        funext q; rw [sub_eq_add_neg, add_comm q]]
+  exact K.convex.translate _
+
+private theorem shifted_supporting_unit (h : CapillarySurface θ Γ K ν)
+    (hq : q ∈ frontier (shiftedParallel K θ t)) :
+    ∃ d : E (n+1), ‖d‖ = 1 ∧ ∀ w ∈ shiftedParallel K θ t, ⟪w,d⟫ ≤ ⟪q,d⟫ := by
+  have hi := h.interior.mono (interior_mono
+    ((enlarged_subset K θ t).trans (enlarged_shift K θ t)))
+  obtain ⟨f,hf,hs⟩ :=
+    geometric_hahn_banach_of_nonempty_interior_point (shifted_convex K θ t) hq.2 hi
+  let v : E (n+1) := (InnerProductSpace.toDual ℝ (E (n+1))).symm f
+  have hv : v ≠ 0 := (map_ne_zero_iff _ (InnerProductSpace.toDual ℝ (E (n+1))).symm.injective).mpr hf
+  have hrep (z : E (n+1)) : ⟪z,v⟫ = f z := by
+    rw [real_inner_comm, InnerProductSpace.toDual_symm_apply]
+  refine ⟨unit v,norm_unit hv,fun w hw => ?_⟩
+  rw [unit,real_inner_smul_right,real_inner_smul_right,hrep,hrep]
+  exact mul_le_mul_of_nonneg_left (hs w hw) (inv_nonneg.mpr (norm_nonneg v))
+
+/-- Step 6 of Theorem 2.4. At a supporting direction of the parallel body,
+the summand in the unit ball equals that direction. -/
+theorem shifted_decomposition (h : CapillarySurface θ Γ K ν)
+    (ht : 0 < t) (hq : q ∈ frontier (shiftedParallel K θ t)) :
+    ∃ z d : E (n+1), ‖d‖ = 1 ∧ d ∈ supportingNormals K z ∧
+      q = z + t • (d - Real.cos θ • vertical n) := by
+  obtain ⟨d,hd,hs⟩ := shifted_supporting_unit h hq
+  obtain ⟨_,⟨z,hz,rfl⟩,_,⟨b,hb,rfl⟩,he⟩ :=
+    (shifted_compact _ _ _).isClosed.frontier_subset hq
+  change z - t • (Real.cos θ • vertical n) + t • b = q at he
+  have htest (x₀ c : E (n+1)) (hx : x₀ ∈ K) (hc : ‖c‖ ≤ 1) :
+      ⟪x₀,d⟫ + t * ⟪c,d⟫ ≤ ⟪z,d⟫ + t * ⟪b,d⟫ := by
+    have hc' : c ∈ closedBall (0 : E (n+1)) 1 := by
+      rwa [mem_closedBall,dist_zero_right]
+    have hw := hs (x₀ - t • (Real.cos θ • vertical n) + t • c)
+      ⟨_,⟨x₀,hx,rfl⟩,_,⟨c,hc',rfl⟩,rfl⟩
+    simp only [← he,inner_add_left,inner_sub_left,real_inner_smul_left] at hw
+    linarith only [hw]
+  have hbd : b = d := by
+    have hh := htest z d hz hd.le
+    rw [add_le_add_iff_left,real_inner_self_eq_norm_sq,hd,one_pow,mul_le_mul_iff_right₀ ht] at hh
+    rw [mem_closedBall,dist_zero_right] at hb
+    have hle := real_inner_le_norm b d
+    rw [hd,mul_one] at hle
+    exact (inner_eq_one_iff_of_norm_eq_one (hb.antisymm (hh.trans hle)) hd).mp
+      ((hle.trans hb).antisymm hh)
+  have hn : d ∈ supportingNormals K z := by
+    refine ⟨hz,fun x₀ hx => ?_⟩
+    exact le_of_add_le_add_right (htest x₀ b hx (by rwa [mem_closedBall,dist_zero_right] at hb))
+  refine ⟨z,d,hd,hn,?_⟩
+  rw [← he,hbd]
+  module
+
+/-- A point of the parallel boundary strictly above the ground comes from
+an interior point of the original capillary hypersurface. -/
+theorem shifted_contact_above (h : CapillarySurface θ Γ K ν) (hθ : Angle θ)
+    (ht : 0 < t) (hq : q ∈ frontier (shiftedParallel K θ t)) (hm : 0 < ⟪q,vertical n⟫) :
+    q ∈ capillaryOffset θ ν t '' Γ := by
+  obtain ⟨z,d,hd,hs,hr⟩ := shifted_decomposition h ht hq
+  have hi : 0 < ⟪z,vertical n⟫ := by
+    refine (show 0 ≤ ⟪z,vertical n⟫ from h.upper hs.1).lt_of_ne fun hz => ?_
+    have hv : Real.cos θ < ⟪d,vertical n⟫ := by
+      rw [hr,inner_add_left,← hz,zero_add,real_inner_smul_left,inner_sub_left,
+        real_inner_smul_left,real_inner_self_eq_norm_sq,vertical_unit,one_pow,mul_one] at hm
+      exact sub_pos.mp (pos_of_mul_pos_right hm ht.le)
+    have hmem := ground_mem h hθ hs hz.symm ⟨hd,hv.le⟩
+    have he := ground_normal h hs ⟨hmem,hz.symm⟩ ⟨hd,hv.le⟩
+    exact hv.ne (he ▸ (h.angle z ⟨hmem,hz.symm⟩).symm)
+  have hz : z ∈ Γ := by
+    have hb := supporting_frontier hd hs
+    rw [h.boundary] at hb
+    exact hb.resolve_right fun h' => hi.ne' h'.2
+  exact ⟨_,hz,by rw [capillaryOffset,translatedNormal,interior_normal h hs hz hi hd]; exact hr.symm⟩
+
 theorem shifted_contact (h : CapillarySurface θ Γ K ν) (hθ : Angle θ)
     (ht : 0 < t) (hq : q ∈ frontier (shiftedParallel K θ t)) (hm : q ∈ upperHalf n) :
     q ∈ capillaryOffset θ ν t '' Γ := by
-  let y := raisedPoint θ t q
-  let z := foot K y
-  let d := unit (gap K y)
-  have he : ‖gap K y‖ = t := shifted_gap ht hq
-  have hd : ‖d‖ = 1 := norm_unit (norm_pos_iff.mp (he.symm ▸ ht))
-  have hg : t • d = gap K y := (congrArg (· • d) he.symm).trans (norm_smul_unit _)
-  have hs : d ∈ supportingNormals K z := by
-    refine ⟨foot_mem _ _,fun p hp => ?_⟩
-    have hh := (foot_support K y).2 _ hp
-    rw [← hg,real_inner_smul_right,real_inner_smul_right] at hh
-    exact le_of_mul_le_mul_left hh ht
-  have hr : q = z + t • (d - Real.cos θ • vertical n) := by
-    rw [smul_sub,hg,gap]
-    unfold z y raisedPoint
-    module
+  obtain ⟨z,d,hd,hs,hr⟩ := shifted_decomposition h ht hq
   have hv : ⟪z,vertical n⟫ = 0 → Real.cos θ ≤ ⟪d,vertical n⟫ := by
     intro hz
     change 0 ≤ ⟪q,vertical n⟫ at hm

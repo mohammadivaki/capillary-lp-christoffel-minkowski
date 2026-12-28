@@ -1,5 +1,5 @@
 import CapillaryLp.ShapeOperator
-import CapillaryLp.SurfaceParallel
+import CapillaryLp.WideBody
 import CapillaryLp.FullRank
 
 /-! # Principal curvatures counted with multiplicity -/

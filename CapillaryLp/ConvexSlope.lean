@@ -68,48 +68,34 @@ theorem grad (hf : GraphSlope R Ω f) (hR : 0 < R) (hx : x ∈ Ω) :
 
 theorem bound (hf : GraphSlope R Ω f) (hR : 0 < R) (hx : x ∈ Ω) (hy : y ∈ Ω) :
     f y - f x ≤ R * dist x y := by
-  have ht := graph_subgradient hf.convex (hf.diff _ hy) hy hx
-  have hl := (abs_le.mp (xy_estimate (gradientWithin f Ω y) (x-y))).1
-  rw [dist_eq_norm]
-  exact (show f y - f x ≤ ‖gradientWithin f Ω y‖ * ‖x-y‖ by linarith).trans
-    (mul_le_mul_of_nonneg_right (hf.grad hR hy) (norm_nonneg _))
+  have he : x + (1:ℝ) • (y-x) = y := by module
+  have ha := GraphSegment.abs_sub (G := gradientWithin f Ω) (v := y-x) hf.convex.1
+    (fun z hz => (hf.diff z hz).hasGradientWithinAt)
+    (fun _ hz => hf.grad hR hz) hx zero_lt_one (by rwa [he])
+  rw [he, one_mul, ← dist_eq_norm, dist_comm y] at ha
+  exact (le_abs_self _).trans ha
 
 theorem dist_bound (hf : GraphSlope R Ω f) (hR : 0 < R) (hn : 0 < n) (hx : x ∈ Ω) :
     |f x| ≤ infDist x (frontier Ω) * R := by
   have he : e (n := n) ⟨0,hn⟩ ≠ 0 := by simp [e]
   obtain ⟨_,_,hb⟩ := ray_frontier hf.compact hx he
-  rw [abs_of_nonpos (hf.nonpos _ hx),← div_le_iff₀ hR,le_infDist ⟨_,hb⟩]
-  intro y hy
-  have h := hf.bound hR hx (hf.compact.isClosed.frontier_subset hy)
-  rw [hf.boundary _ hy,zero_sub,mul_comm] at h
-  exact (div_le_iff₀ hR).mpr h
+  exact GraphSegment.dist_bound (G := gradientWithin f Ω) hf.compact hf.convex.1
+    (fun z hz => (hf.diff z hz).hasGradientWithinAt)
+    (fun _ hz => hf.grad hR hz) hf.boundary ⟨_,hb⟩ hx
 
 theorem disk_subset (hf : GraphSlope R Ω f) (hR : 0 < R) (hz : 0 ∈ Ω) :
-    disk n (-f 0 / R) ⊆ Ω := by
-  intro x hx
-  by_cases hx' : x = 0
-  · rwa [hx']
-  obtain ⟨t,ht,hb⟩ := ray_frontier hf.compact hz hx'
-  rw [zero_add] at hb
-  have hy := hf.compact.isClosed.frontier_subset hb
-  have h := hf.bound hR hz hy
-  rw [hf.boundary _ hb,zero_sub,dist_zero_left,norm_smul,Real.norm_eq_abs,abs_of_nonneg ht] at h
-  have hi := (le_div_iff₀ hR).mp (mem_disk.mp hx)
-  have ht' : 1 ≤ t := by
-    apply le_of_mul_le_mul_right _ (mul_pos (norm_pos_iff.mpr hx') hR)
-    linarith
-  have hp := zero_lt_one.trans_le ht'
-  have hg := hf.convex.1 hz hy (sub_nonneg.mpr (inv_le_one_of_one_le₀ ht'))
-    (inv_pos.mpr hp).le (sub_add_cancel _ _)
-  simpa [inv_smul_smul₀ hp.ne'] using hg
+    disk n (-f 0 / R) ⊆ Ω :=
+  GraphSegment.disk_subset (G := gradientWithin f Ω) hf.compact hf.convex.1
+    (fun z hz => (hf.diff z hz).hasGradientWithinAt)
+    (fun _ hz => hf.grad hR hz) hf.boundary hR hz
 
 theorem cone_subset (hf : GraphSlope R Ω f) (hR : 0 < R) (hz : 0 ∈ Ω) :
     graphCone n R (-f 0) ⊆ underGraph Ω f := by
   rintro z ⟨hz₁,hz₂⟩
   have hy := hf.disk_subset hR hz (mem_disk.mpr
     ((le_div_iff₀ hR).mpr ((le_add_of_nonneg_right hz₁).trans hz₂)))
-  have hb := hf.bound hR hz hy
-  rw [dist_zero_left] at hb
+  have hb := GraphSegment.radial (G := gradientWithin f Ω) hf.convex.1
+    (fun y h => (hf.diff y h).hasGradientWithinAt) (fun _ h => hf.grad hR h) hz hy
   exact ⟨hy,hz₁,by linarith⟩
 
 end GraphSlope

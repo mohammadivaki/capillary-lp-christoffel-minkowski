@@ -385,6 +385,41 @@ private def proofPaths : List (Name × List Name) := [
   (`CapillaryLp.Wide.gauss_diffeomorphism, [
     `CapillaryLp.Wide.normal_bijective,
     `CapillaryLp.Wide.inverse_smooth]),
+  (`CapillaryLp.Wide.theorem_2_4, [
+    `CapillaryLp.Wide.chart_offset_inj_principal,
+    `CapillaryLp.Wide.chart_offset_deriv,
+    `CapillaryLp.Wide.offset_inner,
+    `CapillaryLp.Wide.offset_injective_of_angle,
+    `CapillaryLp.Wide.normal_inj,
+    `CapillaryLp.Wide.offset_shifted_support,
+    `CapillaryLp.Wide.cut_above,
+    `CapillaryLp.Wide.mem_of_cap_support,
+    `CapillaryLp.Wide.shifted_decomposition,
+    `CapillaryLp.Wide.shifted_contact_above,
+    `CapillaryLp.Wide.offset_closure,
+    `CapillaryLp.Wide.offset_support_add,
+    `CapillaryLp.Wide.enlarged_support_add,
+    `CapillaryLp.Wide.eq_of_cap_support,
+    `CapillaryLp.Wide.cutBody_eq_enlarged]),
+  (`CapillaryLp.theorem_2_4_surface, [
+    `CapillaryLp.Wide.theorem_2_4,
+    `CapillaryLp.Wide.cutBall_acute]),
+  (`CapillaryLp.theorem_2_9, [
+    `CapillaryLp.CapillaryGraph.dist_bound,
+    `CapillaryLp.CapillaryGraph.cone_subset,
+    `CapillaryLp.GraphSegment.integral,
+    `CapillaryLp.GraphSegment.abs_sub,
+    `CapillaryLp.GraphSegment.dist_bound,
+    `CapillaryLp.GraphSegment.disk_subset,
+    `CapillaryLp.GraphSegment.radial]),
+  (`CapillaryLp.theorem_2_9_surface, [
+    `CapillaryLp.GraphSlope.dist_bound,
+    `CapillaryLp.GraphSlope.cone_subset,
+    `CapillaryLp.GraphSegment.integral,
+    `CapillaryLp.GraphSegment.abs_sub,
+    `CapillaryLp.GraphSegment.dist_bound,
+    `CapillaryLp.GraphSegment.disk_subset,
+    `CapillaryLp.GraphSegment.radial]),
   (`CapillaryLp.Wide.lemma_2_6, [
     `CapillaryLp.Wide.surface_layer,
     `CapillaryLp.Wide.integrate_layer]),
@@ -472,7 +507,13 @@ run_cmd do
   for (n, expected) in proofPaths do
     let some ci := env.find? n | throwError "Missing result {n}"
     unless ci.isTheorem && inProject env n do throwError "{n} is not a project theorem"
-    let path := dependencies env n
+    let parallel := [`CapillaryLp.Wide.theorem_2_4, `CapillaryLp.theorem_2_4_surface].contains n
+    let graph := [`CapillaryLp.theorem_2_9, `CapillaryLp.theorem_2_9_surface].contains n
+    let path := if parallel || graph then proofTerms env n else dependencies env n
+    if parallel then
+      for d in [`CapillaryLp.Wide.offset_projection, `CapillaryLp.Wide.shifted_gap,
+          `CapillaryLp.Wide.upper_part] do
+        if path.contains d then throwError "Unexpected dependency of {n} on {d}"
     for d in expected do
       if (env.find? d).isNone then
         logError m!"Unknown declaration {d}"
@@ -526,7 +567,12 @@ run_cmd do
   for n in [`CapillaryLp.existence, `CapillaryLp.admissible_surface,
       `CapillaryLp.DiskSpace.section_6_system, `CapillaryLp.DiskSpace.Operators.Margin.unique] do
     if continuation.contains n then throwError "Degree continuation depends on {n}"
+  for d in [`CapillaryLp.GraphSegment.dist_bound, `CapillaryLp.GraphSegment.radial] do
+    unless (proofTerms env d).contains `CapillaryLp.GraphSegment.integral do
+      throwError "Missing segment integral in {d}"
   logInfo m!"Traced {proofPaths.length} proofs."
+  logInfo "Theorem 2.4 uses principal directions, supporting normals and equality of support functions."
+  logInfo "Both formulations of Theorem 2.9 use the integral estimates from the boundary and the origin."
   logInfo "All four formulations use the reflection, trace, strict convexity, LLN17 and Alexandrov–Fenchel arguments."
   logInfo "Both degree arguments start from existence at q = 1."
   logInfo "The LLN17 continuation uses the proved uniform isomorphism and is independent of the affine degree argument."
@@ -597,7 +643,9 @@ run_cmd do
 
 #print axioms CapillaryLp.theorem_1_1_on_cap
 #print axioms CapillaryLp.Wide.theorem_2_4
+#print axioms CapillaryLp.theorem_2_4_surface
 #print axioms CapillaryLp.Wide.lemma_2_6
+#print axioms CapillaryLp.theorem_2_9
 #print axioms CapillaryLp.theorem_2_9_surface
 #print axioms CapillaryLp.Wide.lemma_3_1
 #print axioms CapillaryLp.Wide.proposition_3_2

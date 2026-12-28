@@ -10,9 +10,11 @@ Lean generated the runtime implementation CapillaryLp.DiskSpace.orders._unsafe_r
 Lean generated the runtime implementation CapillaryLp.DiskSpace.Regular._unsafe_rec.
 Lean generated the runtime implementation CapillaryLp.DiskSpace.HolderModel.build._unsafe_rec.
 Lean generated the runtime implementation CapillaryLp.DiskSpace.UniformRegular._unsafe_rec.
-Checked 8376 declarations, including 6888 theorems, in 647 modules.
+Checked 8410 declarations, including 6919 theorems, in 647 modules.
 Axioms used by the library: [Quot.sound, Classical.choice, propext]
-Traced 39 proofs.
+Traced 43 proofs.
+Theorem 2.4 uses principal directions, supporting normals and equality of support functions.
+Both formulations of Theorem 2.9 use the integral estimates from the boundary and the origin.
 All four formulations use the reflection, trace, strict convexity, LLN17 and Alexandrov–Fenchel arguments.
 Both degree arguments start from existence at q = 1.
 The LLN17 continuation uses the proved uniform isomorphism and is independent of the affine degree argument.
@@ -30,7 +32,9 @@ Checked CapillaryLp.DiskSpace.FamilySystem.initial_iso through CapillaryLp.DiskS
 'CapillaryLp.DiskSpace.Frozen.continuation' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CapillaryLp.theorem_1_1_on_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CapillaryLp.Wide.theorem_2_4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CapillaryLp.theorem_2_4_surface' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CapillaryLp.Wide.lemma_2_6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CapillaryLp.theorem_2_9' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CapillaryLp.theorem_2_9_surface' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CapillaryLp.Wide.lemma_3_1' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CapillaryLp.Wide.proposition_3_2' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -53,10 +57,10 @@ Checked CapillaryLp.DiskSpace.FamilySystem.initial_iso through CapillaryLp.DiskS
 'CapillaryLp.DiskSpace.lemma_6_1_frechet' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CapillaryLp.DiskSpace.section_6_fourth' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CapillaryLp.Wide.prescribed_unique_af' depends on axioms: [propext, Classical.choice, Quot.sound]
-Verified 191 declaration references in formalization.yaml.
+Verified 212 declaration references in formalization.yaml.
 
 $ lake env lean --run Replay.lean
 Found 14 repeated entries with identical declarations.
-Replaying 647 modules over 103 direct external imports.
-Kernel replay passed for 8354 declarations.
+Replaying 647 modules over 105 direct external imports.
+Kernel replay passed for 8388 declarations.
 Lean omitted 8 runtime implementations.

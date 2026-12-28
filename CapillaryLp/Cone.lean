@@ -8,7 +8,7 @@ open scoped RealInnerProductSpace ContDiff
 
 namespace CapillaryLp
 
-variable {n : ℕ} {R : ℝ} {u v : E n → ℝ} {x y : E n}
+variable {n : ℕ} {R : ℝ} {x y : E n}
 
 open scoped Pointwise
 
@@ -34,31 +34,19 @@ theorem even_min (hf : ConvexOn ℝ Ω f)
     linarith
 
 theorem CapillaryGraph.disk_subset (hf : CapillaryGraph θ Ω f) (hθ : Acute θ)
-    (hz : 0 ∈ Ω) : disk n (-f 0 / Real.tan θ) ⊆ Ω := by
-  intro x hx
-  by_cases hx' : x = 0
-  · rwa [hx']
-  obtain ⟨t,ht,hb⟩ := ray_frontier hf.compact hz hx'
-  rw [zero_add] at hb
-  have hy := hf.compact.isClosed.frontier_subset hb
-  have h := hf.bound hθ hz hy
-  rw [hf.boundary _ hb,zero_sub,dist_zero_left,norm_smul,Real.norm_eq_abs,abs_of_nonneg ht] at h
-  have hi := (le_div_iff₀ hθ.tan_pos).mp (mem_disk.mp hx)
-  have ht' : 1 ≤ t := by
-    apply le_of_mul_le_mul_right _ (mul_pos (norm_pos_iff.mpr hx') hθ.tan_pos)
-    linarith
-  have hp := zero_lt_one.trans_le ht'
-  have hg := hf.convex.1 hz hy (sub_nonneg.mpr (inv_le_one_of_one_le₀ ht'))
-    (inv_pos.mpr hp).le (sub_add_cancel _ _)
-  simpa [inv_smul_smul₀ hp.ne'] using hg
+    (hz : 0 ∈ Ω) : disk n (-f 0 / Real.tan θ) ⊆ Ω :=
+  GraphSegment.disk_subset (G := gradient f) hf.compact hf.convex.1
+    (fun z hz => (hf.diff z hz).hasGradientAt.hasFDerivAt.hasFDerivWithinAt)
+    (fun _ hz => hf.grad hθ hz) hf.boundary hθ.tan_pos hz
 
 theorem CapillaryGraph.cone_subset (hf : CapillaryGraph θ Ω f) (hθ : Acute θ)
     (hz : 0 ∈ Ω) : graphCone n (Real.tan θ) (-f 0) ⊆ underGraph Ω f := by
   rintro z ⟨hz₁,hz₂⟩
   have hy := hf.disk_subset hθ hz (mem_disk.mpr
     ((le_div_iff₀ hθ.tan_pos).mpr ((le_add_of_nonneg_right hz₁).trans hz₂)))
-  have hb := hf.bound hθ hz hy
-  rw [dist_zero_left] at hb
+  have hb := GraphSegment.radial (G := gradient f) hf.convex.1
+    (fun y h => (hf.diff y h).hasGradientAt.hasFDerivAt.hasFDerivWithinAt)
+    (fun _ h => hf.grad hθ h) hz hy
   exact ⟨hy,hz₁,by linarith⟩
 
 theorem model_upper (hθ : Acute θ) (hx : x ∈ disk n (Real.tan θ)) :

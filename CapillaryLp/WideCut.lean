@@ -30,77 +30,118 @@ variable {a b z w₀ : E (n+1)} {c : ℝ} {D : Set (E (n+1))}
 
 open Steiner
 
-theorem horizontal_nonzero (hn : 0 < n) :
-    ∃ b : E (n+1), b ≠ 0 ∧ ⟪b,vertical n⟫ = 0 := by
-  let a := e (⟨0,hn⟩ : Fin n)
-  have he : ‖a‖ = 1 := by simp [a,e,PiLp.norm_single]
-  refine ⟨ambient n (a,0),?_,vertical_component _⟩
-  intro hh
-  have hh' := ambient_norm_sq (a,0)
-  rw [hh,norm_zero,he] at hh'
-  norm_num at hh'
+/-- The body Lₜ in Steps 4–6 is the intersection of Kₜ with the upper half-space. -/
+def cutBody (h : CapillarySurface θ Γ K ν) (t : ℝ) : Solid (n+1) :=
+  ⟨shiftedParallel K θ t ∩ upperHalf n,
+    (shifted_convex K θ t).inter (half_convex n),
+    (shifted_compact K θ t).inter_right (half_closed n),
+    K.nonempty.mono fun _ hx => ⟨enlarged_shift K θ t (enlarged_subset K θ t hx),h.upper hx⟩⟩
 
-theorem chord (hc : Convex ℝ D) (hs : 0 ≤ r) (ht : 0 ≤ t)
-    (ha : q + r • b ∈ D) (hb : q + t • (-b) ∈ D) : q ∈ D := by
-  rcases hs.eq_or_lt with he|hr
-  · simpa [← he] using ha
-  have hp := add_pos_of_pos_of_nonneg hr ht
-  have h₁ : t/(r+t) + r/(r+t) = 1 := by field_simp; ring
-  have h₂ : t/(r+t)*r = r/(r+t)*t := by ring
-  have h := hc ha hb (div_nonneg ht hp.le) (div_nonneg hr.le hp.le) h₁
-  rw [smul_add,smul_add,smul_smul,smul_smul,smul_neg,h₂,add_add_add_comm,
-    ← add_smul,h₁,one_smul,add_neg_cancel,add_zero] at h
-  exact h
+theorem mem_cutBody (h : CapillarySurface θ Γ K ν) :
+    q ∈ cutBody h t ↔ q ∈ shiftedParallel K θ t ∧ q ∈ upperHalf n := Iff.rfl
 
-theorem upper_part (hn : 0 < n) (hc : Convex ℝ D)
-    {A : Set (E (n+1))} (ha : IsCompact A) (he : frontier A ∩ upperHalf n ⊆ D) :
-    A ∩ upperHalf n ⊆ D := by
-  rintro q ⟨hq,hv⟩
-  obtain ⟨b,hb,hb'⟩ := horizontal_nonzero hn
-  obtain ⟨s,hs,hs'⟩ := ray_frontier ha hq hb
-  obtain ⟨t,ht,ht'⟩ := ray_frontier ha hq (neg_ne_zero.mpr hb)
-  refine chord hc hs ht (b:=b) (he ⟨hs',?_⟩) (he ⟨ht',?_⟩)
-  · change 0 ≤ ⟪q+s • b,vertical n⟫
-    rw [inner_add_left,real_inner_smul_left,hb',mul_zero,add_zero]
-    exact hv
-  · change 0 ≤ ⟪q+t • -b,vertical n⟫
-    rw [inner_add_left,real_inner_smul_left,inner_neg_left,hb',neg_zero,mul_zero,add_zero]
-    exact hv
+theorem subset_cutBody (h : CapillarySurface θ Γ K ν) (t : ℝ) :
+    (K : Set (E (n+1))) ⊆ cutBody h t :=
+  fun _ hx => ⟨enlarged_shift K θ t (enlarged_subset K θ t hx),h.upper hx⟩
 
-theorem cut (hn : 0 < n) (h : CapillarySurface θ Γ K ν) (hθ : Angle θ) (ht : 0 < t) :
-    (enlarged K θ t : Set (E (n+1))) = shiftedParallel K θ t ∩ upperHalf n := by
-  refine Subset.antisymm (subset_inter (enlarged_shift K θ t) (enlarged_upper h ht.le))
-    (upper_part hn (enlarged K θ t).convex (shifted_compact _ _ _) ?_)
-  rintro q ⟨hq,hm⟩
-  obtain ⟨z,hz,rfl⟩ := shifted_contact h hθ ht hq hm
-  exact offset_mem h hz _
+/-- Step 4. The tangent plane at φₜ(x) supports the whole ordinary parallel body Kₜ. -/
+theorem offset_shifted_support (h : CapillarySurface θ Γ K ν) (ht : 0 ≤ t) (hq : q ∈ Γ) :
+    capillaryOffset θ ν t q ∈ shiftedParallel K θ t ∧
+    ∀ w ∈ shiftedParallel K θ t, ⟪w,ν q⟫ ≤ ⟪capillaryOffset θ ν t q,ν q⟫ := by
+  refine ⟨enlarged_shift _ _ _ (offset_mem h hq t),?_⟩
+  rintro _ ⟨_,⟨a,ha,rfl⟩,_,⟨b,hb,rfl⟩,rfl⟩
+  have hb' := real_inner_le_norm b (ν q)
+  rw [h.unit _ hq,mul_one] at hb'
+  rw [mem_closedBall,dist_zero_right] at hb
+  have hn := mul_le_mul_of_nonneg_left (hb'.trans hb) ht
+  have hs := (h.outward _ hq).2 a ha
+  simp only [capillaryOffset,translatedNormal,inner_add_left,inner_sub_left,
+    real_inner_smul_left,real_inner_self_eq_norm_sq,h.unit _ hq,one_pow]
+  linarith only [hn,hs]
 
-theorem boundary (hn : 0 < n) (h : CapillarySurface θ Γ K ν) (hθ : Angle θ) (ht : 0 < t) :
-    frontier (enlarged K θ t : Set (E (n+1))) =
-      capillaryOffset θ ν t '' Γ ∪ ((enlarged K θ t : Set (E (n+1))) ∩ ground n) := by
-  ext q
+theorem offset_cut_support (h : CapillarySurface θ Γ K ν) (ht : 0 ≤ t) (hq : q ∈ Γ) :
+    ν q ∈ supportingNormals (cutBody h t) (capillaryOffset θ ν t q) := by
+  obtain ⟨hm,hs⟩ := offset_shifted_support h ht hq
+  exact ⟨⟨hm,enlarged_upper h ht (offset_mem h hq t)⟩,fun _ hy => hs _ hy.1⟩
+
+/-- Off the ground, the boundary of Lₜ agrees with the offset of the interior of Σ. -/
+theorem cut_above (h : CapillarySurface θ Γ K ν) (hθ : Angle θ) (ht : 0 < t) :
+    frontier (cutBody h t : Set (E (n+1))) \ ground n =
+      capillaryOffset θ ν t '' (Γ \ ground n) := by
+  ext y
   constructor
-  · intro hq
-    have hm := (enlarged K θ t).isClosed.frontier_subset hq
-    have hu := enlarged_upper h ht.le hm
-    rcases (show 0 ≤ ⟪q,vertical n⟫ from hu).eq_or_lt with he|he
-    · exact Or.inr ⟨hm,he.symm⟩
-    refine Or.inl (shifted_contact h hθ ht ⟨subset_closure (enlarged_shift _ _ _ hm),?_⟩ hu)
-    intro hi
-    have hv : q ∈ interior (upperHalf n) :=
-      mem_interior_iff_mem_nhds.mpr
-        ((continuousAt_id.inner continuousAt_const).eventually (le_mem_nhds he))
-    apply hq.2
-    rw [cut hn h hθ ht,interior_inter]
-    exact ⟨hi,hv⟩
-  · rintro (⟨z,hz,rfl⟩|⟨hm,hv⟩)
-    · exact supporting_frontier (h.unit _ hz) (offset_support h ht.le hz)
-    · refine supporting_frontier (show ‖-vertical n‖ = 1 by rw [norm_neg,vertical_unit])
-        ⟨hm,fun y hy => ?_⟩
-      change ⟪q,vertical n⟫ = 0 at hv
-      rw [inner_neg_right,inner_neg_right,neg_le_neg_iff,hv]
-      exact enlarged_upper h ht.le hy
+  · rintro ⟨hf,hy⟩
+    have hm := (mem_cutBody h).mp ((cutBody h t).isClosed.frontier_subset hf)
+    have hp : 0 < ⟪y,vertical n⟫ := lt_of_le_of_ne hm.2 (fun he => hy he.symm)
+    have hf' : y ∈ frontier (shiftedParallel K θ t) := by
+      refine ⟨subset_closure hm.1,fun hi => hf.2 ?_⟩
+      change y ∈ interior (shiftedParallel K θ t ∩ upperHalf n)
+      rw [interior_inter]
+      exact ⟨hi,mem_interior_iff_mem_nhds.mpr
+        ((continuousAt_id.inner continuousAt_const).eventually (le_mem_nhds hp))⟩
+    obtain ⟨x,hx,rfl⟩ := shifted_contact_above h hθ ht hf' hp
+    exact ⟨x,⟨hx,fun hx' => hy ((offset_ground h ht.le hx).mpr hx')⟩,rfl⟩
+  · rintro ⟨x,⟨hx,hx'⟩,rfl⟩
+    exact ⟨supporting_frontier (h.unit _ hx) (offset_cut_support h ht.le hx),
+      fun hy => hx' ((offset_ground h ht.le hx).mp hy)⟩
 
+/-- A point above the ground satisfying the support inequalities on the cap lies
+in the body whenever the rim directions have support points on the ground. -/
+theorem mem_of_cap_support {n : ℕ} {θ : ℝ} {D : Solid (n+1)} {y : E (n+1)}
+    (hθ : Angle θ) (hy : y ∈ upperHalf n) (hg : ∃ z ∈ D, z ∈ ground n)
+    (hmax : ∀ d ∈ directions n θ, ∃ z ∈ D, ⟪y,d⟫ ≤ ⟪z,d⟫ ∧
+      (⟪d,vertical n⟫ = Real.cos θ → z ∈ ground n)) : y ∈ D := by
+  by_contra hout
+  obtain ⟨f,c,hf,hc⟩ := geometric_hahn_banach_closed_point D.convex D.isClosed hout
+  let a := (InnerProductSpace.toDual ℝ (E (n+1))).symm f
+  have ha (z : E (n+1)) : ⟪z,a⟫ = f z := by
+    rw [real_inner_comm,InnerProductSpace.toDual_symm_apply]
+  have hsep (z : E (n+1)) (hz : z ∈ D) : ⟪z,a⟫ < ⟪y,a⟫ := by
+    rw [ha,ha]
+    exact (hf z hz).trans hc
+  have hne : a ≠ 0 := by
+    obtain ⟨z,hz,_⟩ := hg
+    have hh := hsep z hz
+    intro he
+    rw [he,inner_zero_right,inner_zero_right] at hh
+    exact (lt_irrefl _) hh
+  let d := unit a
+  have hd : ‖d‖ = 1 := norm_unit hne
+  have hstrict (z : E (n+1)) (hz : z ∈ D) : ⟪z,d⟫ < ⟪y,d⟫ := by
+    rw [show d = ‖a‖⁻¹ • a from rfl,real_inner_smul_right,real_inner_smul_right]
+    exact mul_lt_mul_of_pos_left (hsep z hz) (inv_pos.mpr (norm_pos_iff.mpr hne))
+  have hlow : ⟪d,vertical n⟫ < Real.cos θ := by
+    by_contra! hle
+    obtain ⟨z,hz,hh,_⟩ := hmax d ⟨hd,hle⟩
+    exact (hstrict z hz).not_ge hh
+  -- Interpolate between the separating direction and the vertical.
+  let v : ℝ → E (n+1) := fun s => (1-s) • d + s • vertical n
+  let g : ℝ → ℝ := fun s => ⟪v s,vertical n⟫ - Real.cos θ * ‖v s‖
+  have hcont : Continuous g := by unfold g v; fun_prop
+  have h₀ : g 0 < 0 := by simpa [g,v,hd] using sub_neg.mpr hlow
+  have h₁ : 0 < g 1 := by
+    simpa [g,v,real_inner_self_eq_norm_sq,vertical_unit] using sub_pos.mpr hθ.upper
+  obtain ⟨s,hs,hs'⟩ := intermediate_value_Icc zero_le_one hcont.continuousOn
+    (show (0:ℝ) ∈ Icc (g 0) (g 1) from ⟨h₀.le,h₁.le⟩)
+  have hs₁ : s < 1 := hs.2.lt_of_ne (by rintro rfl; exact h₁.ne hs'.symm)
+  have htest (z : E (n+1)) (hz : z ∈ D) (hz₀ : z ∈ ground n) :
+      ⟪z,v s⟫ < ⟪y,v s⟫ := by
+    change ⟪z,vertical n⟫ = 0 at hz₀
+    simp only [v,inner_add_right,real_inner_smul_right,hz₀,mul_zero,add_zero]
+    exact lt_of_lt_of_le (mul_lt_mul_of_pos_left (hstrict z hz) (sub_pos.mpr hs₁))
+      (le_add_of_nonneg_right (mul_nonneg hs.1 hy))
+  by_cases hv : v s = 0
+  · obtain ⟨z,hz,hz₀⟩ := hg
+    have hh := htest z hz hz₀
+    simp [hv] at hh
+  have hrim : ⟪unit (v s),vertical n⟫ = Real.cos θ := by
+    have he : ⟪v s,vertical n⟫ = Real.cos θ * ‖v s‖ := sub_eq_zero.mp hs'
+    rw [unit,real_inner_smul_left,he,mul_comm (Real.cos θ),
+      inv_mul_cancel_left₀ (norm_ne_zero_iff.mpr hv)]
+  obtain ⟨z,hz,hh,hz₀⟩ := hmax (unit (v s)) ⟨norm_unit hv,hrim.ge⟩
+  rw [unit,real_inner_smul_right,real_inner_smul_right] at hh
+  exact (mul_lt_mul_of_pos_left (htest z hz (hz₀ hrim))
+    (inv_pos.mpr (norm_pos_iff.mpr hv))).not_ge hh
 
 end Wide
 

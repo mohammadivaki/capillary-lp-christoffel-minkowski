@@ -63,10 +63,59 @@ theorem offset_projection (h : CapillarySurface θ Γ K ν) (ht : 0 ≤ t) (hq :
   rw [raisedPoint,capillaryOffset,translatedNormal,smul_sub,← add_sub_assoc,sub_add_cancel]
   exact foot_add hu
 
-theorem offset_injective (h : CapillarySurface θ Γ K ν) (ht : 0 ≤ t) :
+/-- Points where `ν` is a supporting unit normal of `K`. -/
+def normalLocus (K : Solid (n+1)) (ν : E (n+1) → E (n+1)) : Set (E (n+1)) :=
+  {q | ‖ν q‖ = 1 ∧ ν q ∈ supportingNormals K q}
+
+theorem subset_normalLocus (h : CapillarySurface θ Γ K ν) : Γ ⊆ normalLocus K ν :=
+  fun q hq => ⟨h.unit q hq,h.outward q hq⟩
+
+/-- Step 2 of Theorem 2.4. Take the inner product of the offset identity with `ν q`. -/
+theorem offset_inner (he : capillaryOffset θ ν t q = capillaryOffset θ ν t z)
+    (hu : ‖ν q‖ = 1) :
+    ⟪q - z,ν q⟫ = t * (⟪ν z,ν q⟫ - 1) := by
+  have hd : q - z = t • (ν z - ν q) := by
+    calc
+      q - z = (capillaryOffset θ ν t q - t • translatedNormal θ ν q) -
+          (capillaryOffset θ ν t z - t • translatedNormal θ ν z) := by
+        simp only [capillaryOffset,add_sub_cancel_right]
+      _ = t • (ν z - ν q) := by
+        rw [he,sub_sub_sub_cancel_left,← smul_sub,translatedNormal,translatedNormal,
+          sub_sub_sub_cancel_right]
+  rw [hd,real_inner_smul_left,inner_sub_left,real_inner_self_eq_norm_sq,hu,one_pow]
+
+theorem offset_normals_eq (ht : 0 < t) (hq : q ∈ normalLocus K ν) (hz : z ∈ normalLocus K ν)
+    (he : capillaryOffset θ ν t q = capillaryOffset θ ν t z) : ν q = ν z := by
+  have hn : 0 ≤ ⟪q - z,ν q⟫ := by
+    rw [inner_sub_left]
+    exact sub_nonneg.mpr (hq.2.2 z hz.2.1)
+  have hlo : 1 ≤ ⟪ν z,ν q⟫ := by
+    rw [offset_inner he hq.1] at hn
+    exact sub_nonneg.mp (nonneg_of_mul_nonneg_right hn ht)
+  have hup := real_inner_le_one_of_norm_eq_one hz.1 hq.1
+  exact ((inner_eq_one_iff_of_norm_eq_one hz.1 hq.1).mp (hup.antisymm hlo)).symm
+
+/-- The Gauss map is injective on the strictly convex hypersurface. -/
+theorem offset_injective_of_angle (h : CapillarySurface θ Γ K ν) (hθ : Angle θ) (ht : 0 < t) :
     InjOn (capillaryOffset θ ν t) Γ := by
   intro q hq z hz he
-  rw [← offset_projection h ht hq,he,offset_projection h ht hz]
+  exact normal_inj h hθ hq hz (offset_normals_eq ht (subset_normalLocus h hq)
+    (subset_normalLocus h hz) he)
+
+/-- The same inner product argument defines the normal on the image without choosing
+a parametrization of the hypersurface. -/
+theorem offset_injective_on_locus (K : Solid (n+1)) (ν : E (n+1) → E (n+1)) (θ : ℝ)
+    (ht : 0 ≤ t) : InjOn (capillaryOffset θ ν t) (normalLocus K ν) := by
+  intro q hq z hz he
+  rcases ht.eq_or_lt with h₀ | ht'
+  · simpa only [← h₀,capillaryOffset,zero_smul,add_zero] using he
+  have hn := offset_normals_eq ht' hq hz he
+  rw [capillaryOffset,capillaryOffset,translatedNormal,translatedNormal,hn] at he
+  exact add_right_cancel he
+
+theorem offset_injective (h : CapillarySurface θ Γ K ν) (ht : 0 ≤ t) :
+    InjOn (capillaryOffset θ ν t) Γ :=
+  (offset_injective_on_locus K ν θ ht).mono (subset_normalLocus h)
 
 theorem offset_ground (h : CapillarySurface θ Γ K ν) (ht : 0 ≤ t) (hq : q ∈ Γ) :
     capillaryOffset θ ν t q ∈ ground n ↔ q ∈ ground n := by

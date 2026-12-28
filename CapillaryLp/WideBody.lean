@@ -1,4 +1,4 @@
-import CapillaryLp.SurfaceParallel
+import CapillaryLp.EuclideanParallel
 
 /-! # The cut ball and the Minkowski sum for all contact angles -/
 noncomputable section
@@ -23,6 +23,36 @@ variable {Y : E n → E (n+1)}
 open scoped Pointwise
 
 variable {r t : ℝ} {W : Set (E (n+1))}
+
+def translatedNormal (θ : ℝ) (ν : E (n+1) → E (n+1)) (q : E (n+1)) :=
+  ν q - Real.cos θ • vertical n
+
+def capillaryOffset (θ : ℝ) (ν : E (n+1) → E (n+1)) (t : ℝ) (q : E (n+1)) :=
+  q + t • translatedNormal θ ν q
+
+def modelSolid (n : ℕ) (θ : ℝ) := solid (Real.tan θ) (model (n:=n) (Real.tan θ))
+
+theorem model_sheet (n : ℕ) (R : ℝ) :
+    sheet R (model (n:=n) R) = translatedCap n R := by
+  refine image_congr (fun x _ => ?_)
+  rw [position,point_model,map_sub]
+  rfl
+
+theorem standardCap (hθ : Acute θ) (hn : 0 < n) :
+    CapillarySurface θ (translatedCap n (Real.tan θ)) (modelSolid n θ)
+      (outerNormal (Real.tan θ) (model (Real.tan θ))) := by
+  rw [← model_sheet]
+  exact (model_cap n _).capillary (fun _ _ => (model_smooth _).contDiffAt) hn hθ
+
+theorem capillaryOffset_sheet (hθ : Acute θ) (hu : Cap (Real.tan θ) u)
+    (he : ∀ x ∈ disk n (Real.tan θ), ν (position u x) = direction x) (t : ℝ) :
+    capillaryOffset θ ν t '' sheet (Real.tan θ) u =
+      sheet (Real.tan θ) (u + t • model (Real.tan θ)) := by
+  rw [sheet,image_image]
+  refine image_congr (fun x hx => ?_)
+  rw [capillaryOffset,translatedNormal,he x hx,position,position,parallel_point hu hx,map_add,
+    map_smul,map_sub,pole_angle n hθ]
+  rfl
 
 namespace Wide
 

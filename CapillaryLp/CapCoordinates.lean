@@ -1,4 +1,4 @@
-import CapillaryLp.ModelWeight
+import CapillaryLp.SurfaceParallel
 import CapillaryLp.SurfaceSolution
 
 /-! # The affine coordinates on the translated spherical cap -/

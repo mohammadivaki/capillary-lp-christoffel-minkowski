@@ -1,6 +1,6 @@
 import CapillaryLp.TranslatedGauss
 
-/-! # The support of the model and of the parallel hypersurface -/
+/-! # The support function of the model cap -/
 noncomputable section
 
 open Set Metric Filter Topology
@@ -63,22 +63,6 @@ theorem model_support (hn : 0 < n) (hθ : Angle θ) (hq : q ∈ unitCap n θ) :
   have hi := inverse_left (unit_surface hn hθ) hθ hq
   rw [translatedNormal,translate,add_sub_cancel_right] at hi
   rw [capSupport,hi,weight_inner hq]
-
-theorem offset_inverse (hn : 0 < n) (h : CapillarySurface θ Γ K ν)
-    (hθ : Angle θ) (ht : 0 < t) (hq : q ∈ unitCap n θ) :
-    inverseNormal θ (capillaryOffset θ ν t '' Γ) (offsetNormal K ν θ t) q =
-      inverseNormal θ Γ ν q + t • q := by
-  obtain ⟨hp,he⟩ := inverse_right h hθ hq
-  have hi := inverse_left (offset_surface hn h hθ ht) hθ (mem_image_of_mem _ hp)
-  rw [translatedNormal,offset_normal h ht.le hp,← translatedNormal,he,capillaryOffset,he] at hi
-  exact hi
-
-theorem offset_support_add (hn : 0 < n) (h : CapillarySurface θ Γ K ν)
-    (hθ : Angle θ) (ht : 0 < t) (hq : q ∈ unitCap n θ) :
-    capSupport θ (capillaryOffset θ ν t '' Γ) (offsetNormal K ν θ t) q =
-      capSupport θ Γ ν q + t * weight θ q := by
-  rw [capSupport,offset_inverse hn h hθ ht hq,inner_add_left,real_inner_smul_left,
-    weight_inner hq,capSupport]
 
 theorem radius_half (hθ : Angle θ) : radius θ = Real.tan (θ/2) := by
   have ht := Real.tan_pos_of_pos_of_lt_pi_div_two (half_pos hθ.1)
