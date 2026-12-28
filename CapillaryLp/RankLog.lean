@@ -117,13 +117,16 @@ theorem log_prescription_iff (h : RankEquation R k d f u) (hx : ‖x‖ = R) :
     mul_le_mul_iff_right₀ (by positivity : 0 < (1+d) * (k:ℝ)),
     div_le_iff₀ (support_pos h.data.pos _ hm)]
 
-theorem sphericalRhs_rim (h : RankEquation R k d f u) (hx : ‖x‖ = R) :
+theorem log_rim (h : RankEquation R k d f u) (hx : ‖x‖ = R) :
+    -R⁻¹ ≤ fderiv ℝ (fun y => Real.log (sphericalRhs d f u y)) x (mu R x) := by
+  have hd := cd2_diff (support_cd2 (h.data.reg _ (mem_disk.mpr hx.le)))
+  rw [h.log_rhs_iff hx,h.log_prescription_iff hx,mu_le_iff h.radius hd,lift_support]
+  exact h.data.boundary _ hx
+
+theorem sphericalRhs_rim (h : RankEquation R k d f u) (hx : ‖x‖ = R)
+    (hb : -R⁻¹ ≤ fderiv ℝ (fun y => Real.log (sphericalRhs d f u y)) x (mu R x)) :
     0 ≤ fderiv ℝ (sphericalRhs d f u) x (mu R x) + R⁻¹ * sphericalRhs d f u x := by
   have hm := mem_disk.mpr hx.le
-  have hd := cd2_diff (support_cd2 (h.data.reg _ hm))
-  have hb : -R⁻¹ ≤ fderiv ℝ (fun y => Real.log (sphericalRhs d f u y)) x (mu R x) := by
-    rw [h.log_rhs_iff hx,h.log_prescription_iff hx,mu_le_iff h.radius hd,lift_support]
-    exact h.data.boundary _ hx
   rw [log_derivative (cd2_diff (h.sphericalRhs_cd hm)) (h.sphericalRhs_pos hm),
     le_div_iff₀ (h.sphericalRhs_pos hm),neg_mul] at hb
   exact neg_le_iff_add_nonneg.mp hb
@@ -142,6 +145,23 @@ theorem conormal_log_phi {q θ : ℝ} {φ : E n → ℝ}
   rw [show Real.cot θ = (Real.tan θ)⁻¹ by
         rw [Real.cot_eq_cos_div_sin,Real.tan_eq_sin_div_cos,inv_div],
       h.log_rhs_iff hx,he.fderiv_eq,show (1+(q-1)/k)*k = k+q-1 by field_simp; ring]
+
+/-- The structural boundary condition on φ is equivalent to
+∇_μ log φ ≥ −(k + q − 1) cot θ. -/
+theorem log_phi_iff {q θ : ℝ} {φ : E n → ℝ}
+    (h : RankEquation (Real.tan θ) k ((q-1)/k) (lift (transform k q φ)) u)
+    (hq : 1 ≤ q) (hc : ContinuousAt φ x) (hp : 0 < φ x) (hx : ‖x‖ = Real.tan θ) :
+    -(k+q-1) * Real.cot θ ≤ fderiv ℝ (fun y => Real.log (φ y)) x (mu (Real.tan θ) x) ↔
+      fderiv ℝ (transform k q φ) x (mu (Real.tan θ) x) ≤ Real.cot θ * transform k q φ x := by
+  have he : (fun y => Real.log (prescription k ((q-1)/k) (lift (transform k q φ)) y))
+      =ᶠ[𝓝 x] fun y => Real.log (φ y) := by
+    filter_upwards [hc.eventually (lt_mem_nhds hp)] with y hy
+    exact congrArg Real.log (prescription_eq h.degree hq hy)
+  have hk : (0:ℝ) < k := by exact_mod_cast (show 0 < k from h.degree)
+  rw [show Real.cot θ = (Real.tan θ)⁻¹ by
+        rw [Real.cot_eq_cos_div_sin,Real.tan_eq_sin_div_cos,inv_div],
+      ← he.fderiv_eq,← show (1+(q-1)/k)*k = k+q-1 by field_simp; ring,
+      h.log_prescription_iff hx,support_lift]
 
 end RankEquation
 

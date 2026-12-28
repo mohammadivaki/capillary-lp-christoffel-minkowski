@@ -82,6 +82,18 @@ private partial def dependencies (env : Environment) (n : Name)
     result := dependencies env d result
   return result
 
+/- Trace bodies separately. A theorem mentioned only in the type of another
+declaration does not count as a proof of an intermediate step. -/
+private partial def proofTerms (env : Environment) (n : Name)
+    (seen : NameSet := {}) : NameSet := Id.run do
+  if seen.contains n || !inProject env n then return seen
+  let some ci := env.find? n | return seen
+  let mut result := seen.insert n
+  if let some term := ci.value? true then
+    for d in term.getUsedConstants do
+      result := proofTerms env d result
+  return result
+
 private def proofPaths : List (Name × List Name) := [
   (`CapillaryLp.theorem_1_1_by_lln17, [
     `CapillaryLp.DiskSpace.exists_surface_by_lln,
@@ -202,6 +214,9 @@ private def proofPaths : List (Name × List Name) := [
   (`CapillaryLp.section_6_estimates, [
     `CapillaryLp.Wide.theorem_3_11_reflection,
     `CapillaryLp.DataPath.radius_bound,
+    `CapillaryLp.DataPath.lemma_4_1,
+    `CapillaryLp.WeakSupport.solves,
+    `CapillaryLp.theorem_5_1,
     `CapillaryLp.RankEquation.cap,
     `CapillaryLp.EK.uniform_estimate,
     `CapillaryLp.WeakSupport.smooth_rep]),
@@ -237,6 +252,7 @@ private def proofPaths : List (Name × List Name) := [
     `CapillaryLp.Steiner.belt_limits]),
   (`CapillaryLp.DataPath.radius_bound, [
     `CapillaryLp.DataPath.first,
+    `CapillaryLp.DataPath.radius_one,
     `CapillaryLp.DataPath.interior_bound,
     `CapillaryLp.DataPath.boundary_bound,
     `CapillaryLp.TraceEstimate.interior,
@@ -244,6 +260,7 @@ private def proofPaths : List (Name × List Name) := [
     `CapillaryLp.trace_controls_hessian]),
   (`CapillaryLp.TraceEstimate.interior, [
     `CapillaryLp.TraceEstimate.upper,
+    `CapillaryLp.TraceEstimate.trace_inequality,
     `CapillaryLp.TraceEstimate.commute,
     `CapillaryLp.TraceEstimate.spherical_commute,
     `CapillaryLp.TraceEstimate.tau_laplace,
@@ -262,10 +279,16 @@ private def proofPaths : List (Name × List Name) := [
     `CapillaryLp.TraceEstimate.covTau_codazzi,
     `CapillaryLp.TraceEstimate.conormal_identity,
     `CapillaryLp.TraceEstimate.tangent_slots,
+    `CapillaryLp.RankEquation.robin_frame,
+    `CapillaryLp.RankEquation.RimFrame.robin_principal,
+    `CapillaryLp.RankEquation.RimFrame.diagonal_sum,
+    `CapillaryLp.RankEquation.RimFrame.slot_sum,
+    `CapillaryLp.TraceEstimate.trace_diagonal,
     `CapillaryLp.TraceEstimate.conormal_projector,
     `CapillaryLp.TraceEstimate.rootDirection_eq,
     `CapillaryLp.TraceEstimate.derivative_of_root,
     `CapillaryLp.TraceEstimate.derivative_inequality,
+    `CapillaryLp.TraceEstimate.trace_conormal_derivative,
     `CapillaryLp.TraceEstimate.root_trace,
     `CapillaryLp.TraceEstimate.conormal_minor,
     `CapillaryLp.TraceEstimate.minor_power,
@@ -273,6 +296,9 @@ private def proofPaths : List (Name × List Name) := [
   (`CapillaryLp.DataPath.boundary_bound, [
     `CapillaryLp.TraceEstimate.boundary,
     `CapillaryLp.TraceEstimate.conormal_lower,
+    `CapillaryLp.TraceEstimate.conormal_radius_lower,
+    `CapillaryLp.TraceEstimate.conormal_substitution,
+    `CapillaryLp.TraceEstimate.prescribed_bounds,
     `CapillaryLp.DataPath.conormal_data,
     `CapillaryLp.TraceEstimate.prescribed_conormal]),
   (`CapillaryLp.RankEquation.cap, [
@@ -289,6 +315,16 @@ private def proofPaths : List (Name × List Name) := [
     `CapillaryLp.RankEquation.normalCoefficient_pos,
     `CapillaryLp.RankEquation.euler,
     `CapillaryLp.RankEquation.differentiated_boundary,
+    `CapillaryLp.RankEquation.adapted_frame,
+    `CapillaryLp.RankEquation.RimFrame.contraction,
+    `CapillaryLp.RankEquation.RimFrame.mixed_zero,
+    `CapillaryLp.RankEquation.RimFrame.tau_diagonal,
+    `CapillaryLp.RankEquation.RimFrame.null_direction,
+    `CapillaryLp.RankEquation.differentiated_sum,
+    `CapillaryLp.RankEquation.conormal_sum,
+    `CapillaryLp.RankEquation.euler_sum,
+    `CapillaryLp.RankEquation.conormal_quotient,
+    `CapillaryLp.RankEquation.tangent_derivative_nonneg,
     `CapillaryLp.RankEquation.conormal_identity,
     `CapillaryLp.RankEquation.log_rhs_iff,
     `CapillaryLp.RankEquation.log_prescription_iff,
@@ -305,18 +341,27 @@ private def proofPaths : List (Name × List Name) := [
     `CapillaryLp.Meridian.geodesic,
     `CapillaryLp.Meridian.tangent_parallel]),
   (`CapillaryLp.DiskSpace.FamilySystem.initial_iso, [
-    `CapillaryLp.DiskSpace.Background.stereo_second,
-    `CapillaryLp.DiskSpace.Background.upgrade_second,
+    `CapillaryLp.DiskSpace.lemma_6_1,
+    `CapillaryLp.DiskSpace.LinearizedIso.on_models,
+    `CapillaryLp.DiskSpace.Background.full_inverse,
+    `CapillaryLp.DiskSpace.Background.full_second,
+    `CapillaryLp.DiskSpace.Background.full_fourth,
     `CapillaryLp.DiskSpace.linear_four,
-    `CapillaryLp.DiskSpace.Background.hom_second_in_chart,
-    `CapillaryLp.DiskSpace.Background.initial_fredholm,
-    `CapillaryLp.linear_kernel,
-    `CapillaryLp.DiskSpace.compact_zeroth,
-    `CapillaryLp.LLN.compact_perturbation,
-    `CapillaryLp.DiskSpace.LLN.stereoTarget,
-    `CapillaryLp.DiskSpace.LLN.stereoSolution,
-    `CapillaryLp.DiskSpace.LLN.oblique_iff,
+    `CapillaryLp.DiskSpace.RobinPair.full_isomorphism,
+    `CapillaryLp.DiskSpace.RobinPair.full_fredholm,
+    `CapillaryLp.DiskSpace.RobinPair.compact_shift,
+    `CapillaryLp.DiskSpace.RobinPair.shifted_inverse,
+    `CapillaryLp.DiskSpace.RobinPair.shifted_solution,
+    `CapillaryLp.DiskSpace.Background.shifted_reflection,
+    `CapillaryLp.DiskSpace.Background.shifted_unique,
+    `CapillaryLp.DiskSpace.Background.shifted_even,
+    `CapillaryLp.DiskSpace.RobinPair.stereo_boundary,
+    `CapillaryLp.DiskSpace.LLN.inwardRobin_surjective,
+    `CapillaryLp.DiskSpace.LLN.inward_oblique,
     `CapillaryLp.DiskSpace.LLN.stereoPull_mu,
+    `CapillaryLp.LLN.fredholm_zero,
+    `CapillaryLp.LLN.FredholmZero.isInvertible,
+    `CapillaryLp.linear_kernel,
     `CapillaryLp.DiskSpace.InitialSphere.variation,
     `CapillaryLp.DiskSpace.InitialSphere.contract,
     `CapillaryLp.DiskSpace.InitialSphere.stereo,
@@ -364,13 +409,34 @@ private def proofPaths : List (Name × List Name) := [
   (`CapillaryLp.Wide.theorem_5_1, [
     `CapillaryLp.theorem_5_1,
     `CapillaryLp.rank_equation,
-    `CapillaryLp.RankEquation.cap]),
+    `CapillaryLp.RankEquation.cap_of_log,
+    `CapillaryLp.RankEquation.leastRadius_eigen,
+    `CapillaryLp.RankEquation.conormal_sum,
+    `CapillaryLp.RankEquation.conormal_log_phi,
+    `CapillaryLp.RankEquation.log_phi_iff]),
   (`CapillaryLp.DiskSpace.lemma_6_1_start, [
     `CapillaryLp.section_6_initial_power,
     `CapillaryLp.DiskSpace.lemma_6_1_frechet,
-    `CapillaryLp.DiskSpace.Background.stereo_second,
-    `CapillaryLp.DiskSpace.Background.upgrade_second,
-    `CapillaryLp.DiskSpace.linear_four]),
+    `CapillaryLp.DiskSpace.Background.frechet_full,
+    `CapillaryLp.DiskSpace.Background.full_inverse,
+    `CapillaryLp.DiskSpace.Background.full_second,
+    `CapillaryLp.DiskSpace.Background.full_fourth,
+    `CapillaryLp.DiskSpace.linear_four,
+    `CapillaryLp.DiskSpace.RobinPair.full_isomorphism,
+    `CapillaryLp.DiskSpace.RobinPair.full_fredholm,
+    `CapillaryLp.DiskSpace.RobinPair.compact_shift,
+    `CapillaryLp.DiskSpace.RobinPair.shifted_inverse,
+    `CapillaryLp.DiskSpace.RobinPair.shifted_solution,
+    `CapillaryLp.DiskSpace.Background.shifted_reflection,
+    `CapillaryLp.DiskSpace.Background.shifted_unique,
+    `CapillaryLp.DiskSpace.Background.shifted_even,
+    `CapillaryLp.DiskSpace.RobinPair.stereo_boundary,
+    `CapillaryLp.DiskSpace.LLN.inwardRobin_surjective,
+    `CapillaryLp.DiskSpace.LLN.inward_oblique,
+    `CapillaryLp.DiskSpace.LLN.stereoPull_mu,
+    `CapillaryLp.LLN.fredholm_zero,
+    `CapillaryLp.LLN.FredholmZero.isInvertible,
+    `CapillaryLp.linear_kernel]),
   (`CapillaryLp.Wide.theorem_3_4, [
     `CapillaryLp.Wide.theorem_3_4_barrier,
     `CapillaryLp.Wide.lemma_3_1_integral,
@@ -400,7 +466,7 @@ private def proofPaths : List (Name × List Name) := [
     `CapillaryLp.Index.Reference.Frozen.reduce,
     `CapillaryLp.Index.Reduction.index_one])]
 
-set_option maxHeartbeats 4000000 in
+set_option maxHeartbeats 8000000 in
 run_cmd do
   let env ← getEnv
   for (n, expected) in proofPaths do
@@ -425,7 +491,14 @@ run_cmd do
           `CapillaryLp.RankEquation.spherical_viscosity,
           `CapillaryLp.RankEquation.conormal_identity,
           `CapillaryLp.RankEquation.parallel_conormal,
-          `CapillaryLp.DiskSpace.LLN.stereoSolution,
+          `CapillaryLp.DataPath.lemma_4_1,
+          `CapillaryLp.TraceEstimate.conormal_substitution,
+          `CapillaryLp.theorem_5_1,
+          `CapillaryLp.RankEquation.conormal_sum,
+          `CapillaryLp.RankEquation.conormal_log_phi,
+          `CapillaryLp.DiskSpace.lemma_6_1,
+          `CapillaryLp.DiskSpace.RobinPair.full_fredholm,
+          `CapillaryLp.DiskSpace.LLN.inward_oblique,
           `CapillaryLp.DiskSpace.InitialSphere.stereo,
           `CapillaryLp.Wide.cross_capillaryVolume] do
         unless path.contains d do logError m!"No dependency from {n} to {d}"
@@ -458,6 +531,59 @@ run_cmd do
   logInfo "Both degree arguments start from existence at q = 1."
   logInfo "The LLN17 continuation uses the proved uniform isomorphism and is independent of the affine degree argument."
 
+/- Check the proof of Theorem 1.1 and the three applications in Section 6.
+Removing the named result must interrupt the path to its calculation. -/
+set_option maxHeartbeats 6000000 in
+run_cmd do
+  let env ← getEnv
+  let main := proofTerms env `CapillaryLp.theorem_1_1
+  let applications : List (Name × Name × List Name) := [
+    (`CapillaryLp.section_6_estimates, `CapillaryLp.DataPath.lemma_4_1, [
+      `CapillaryLp.DataPath.radius_one,
+      `CapillaryLp.TraceEstimate.trace_inequality,
+      `CapillaryLp.TraceEstimate.trace_diagonal,
+      `CapillaryLp.TraceEstimate.trace_conormal_derivative,
+      `CapillaryLp.TraceEstimate.conormal_radius_lower,
+      `CapillaryLp.TraceEstimate.conormal_substitution]),
+    (`CapillaryLp.WeakSupport.solves, `CapillaryLp.theorem_5_1, [
+      `CapillaryLp.RankEquation.leastRadius_eigen,
+      `CapillaryLp.RankEquation.adapted_frame,
+      `CapillaryLp.RankEquation.differentiated_sum,
+      `CapillaryLp.RankEquation.conormal_sum,
+      `CapillaryLp.RankEquation.euler_sum,
+      `CapillaryLp.RankEquation.conormal_quotient,
+      `CapillaryLp.RankEquation.conormal_log_phi,
+      `CapillaryLp.RankEquation.hopf_geodesic]),
+    (`CapillaryLp.DiskSpace.FamilySystem.initial_iso, `CapillaryLp.DiskSpace.lemma_6_1, [
+      `CapillaryLp.DiskSpace.Background.shifted_reflection,
+      `CapillaryLp.DiskSpace.Background.shifted_unique,
+      `CapillaryLp.DiskSpace.Background.shifted_even,
+      `CapillaryLp.DiskSpace.LLN.inward_oblique,
+      `CapillaryLp.DiskSpace.RobinPair.full_fredholm,
+      `CapillaryLp.LLN.fredholm_zero,
+      `CapillaryLp.LLN.FredholmZero.isInvertible,
+      `CapillaryLp.DiskSpace.Background.full_fourth])]
+  for (root, pivot, targets) in applications do
+    let path := proofTerms env root
+    unless main.contains root && path.contains pivot do
+      throwError "Missing proof dependency through {root} and {pivot}"
+    let rest := proofTerms env root (({} : NameSet).insert pivot)
+    for d in targets do
+      unless main.contains d && path.contains d do
+        throwError "Missing proof of {d} in the application of {pivot}"
+      if rest.contains d then
+        throwError "A proof path from {root} to {d} bypasses {pivot}"
+    logInfo m!"Checked {root} through {pivot} in the proof of Theorem 1.1."
+  let initial := proofTerms env `CapillaryLp.DiskSpace.FamilySystem.initial_iso
+  for d in [`CapillaryLp.DiskSpace.Background.stereo_second,
+      `CapillaryLp.DiskSpace.Background.initial_fredholm,
+      `CapillaryLp.DiskSpace.Background.upgrade_second,
+      `CapillaryLp.DiskSpace.HomogeneousIso.full] do
+    if initial.contains d then throwError "Unexpected homogeneous reduction through {d}"
+  let rank := proofTerms env `CapillaryLp.theorem_5_1
+  if rank.contains `CapillaryLp.RankEquation.conormalMatrix_eq then
+    throwError "Unexpected specialization before the tangential sum"
+
 #print axioms CapillaryLp.theorem_1_1
 #print axioms CapillaryLp.theorem_1_1_by_lln17
 #print axioms CapillaryLp.DiskSpace.section_6_lln
@@ -484,9 +610,12 @@ run_cmd do
 #print axioms CapillaryLp.Steiner.corollary_3_9
 #print axioms CapillaryLp.Steiner.lemma_3_10
 #print axioms CapillaryLp.Wide.theorem_3_11
+#print axioms CapillaryLp.DataPath.lemma_4_1
 #print axioms CapillaryLp.Wide.lemma_4_1
 #print axioms CapillaryLp.Wide.proposition_4_2
+#print axioms CapillaryLp.theorem_5_1
 #print axioms CapillaryLp.Wide.theorem_5_1
+#print axioms CapillaryLp.DiskSpace.RobinPair.full_fredholm
 #print axioms CapillaryLp.DiskSpace.lemma_6_1
 #print axioms CapillaryLp.DiskSpace.lemma_6_1_frechet
 #print axioms CapillaryLp.DiskSpace.section_6_fourth

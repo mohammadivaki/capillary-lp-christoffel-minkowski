@@ -1,4 +1,5 @@
 import CapillaryLp.StereoSolution
+import CapillaryLp.RobinRegularity
 import CapillaryLp.WeakPower
 
 /-! # Lemma 6.1 at the initial solution in Section 6 -/
@@ -42,10 +43,7 @@ theorem Background.stereo_second (h : Background (Real.tan θ) k u)
 theorem Background.frechet_both (h : Background (Real.tan θ) k u) (hθ : Acute θ)
     (hr : RangeCondition (Real.tan θ) α) (hφ : EqOn (sigma k u) φ (disk n (Real.tan θ)))
     (hm : m = 2 ∨ m = 4) : FrechetAtOne (Real.tan θ) α m k φ (support u) := by
-  have hi := h.stereo_second hθ hr (diskModel _ _ _ 2) (diskModel _ _ _ 0)
-  rcases hm with rfl|rfl
-  · exact h.frechet _ _ _ hr hφ hi
-  exact h.frechet _ _ _ hr hφ (h.upgrade_second hr hi)
+  exact h.frechet_full _ _ _ hr hφ (h.full_inverse hθ hr hm)
 
 theorem lemma_6_1_frechet (hθ : Acute θ) (hk : 1 ≤ k) (hkn : k < n)
     (hα : 0 < α) (hα' : α < 1) (hm : m = 2 ∨ m = 4)

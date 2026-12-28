@@ -84,13 +84,19 @@ The project includes proofs of Theorem 3.5 and Lemma 3.8, cited in v3 from [GKW1
 | Proposition 4.2, p. 21 | [`Wide.proposition_4_2`](CapillaryLp/PrescribedRegularity.lean#L80) | For a smooth positive datum, [`DerivativeBounds`](CapillaryLp/EveryExponent.lean#L23) bounds all derivatives through order $m$ on the closed disk, including their Hölder seminorms for $0<\alpha\leq 1$. |
 | Theorem 5.1, p. 21 | [`Wide.theorem_5_1`](CapillaryLp/CapFullRank.lean#L79) | Suppose $q\geq 1$ and the positive $C^2$ datum satisfies the two structural inequalities with $p$ replaced by $q$. For every positive $C^4$ solution with $\tau[s]\geq 0$, all eigenvalues of $\tau^{\sharp}[s]$ are positive up to the boundary. No evenness assumption is needed. |
 
-**Lemma 4.1.** Put $F=\sigma_k^{1/k}$ and $\tau=\nabla^2s+sg$. The equation bounds $\sigma_1$ directly for $k=1$. For $k\geq2$, the proof takes a [maximum of $\sigma_1$](CapillaryLp/Radii.lean#L62). In the interior, [commuting the covariant derivatives](CapillaryLp/TraceLaplacian.lean#L65) yields, for every tangent vector $b$,
+**Lemma 4.1.** The proof of Theorem 1.1 uses [Lemma 4.1 for a family of data](CapillaryLp/Radii.lean#L81) since $\psi_q$ varies with $q$. Put $F=\sigma_k^{1/k}$ and $\tau=\nabla^2s+sg$. For [$k=1$](CapillaryLp/Radii.lean#L63), the equation and Lemma 3.1 bound $\sigma_1$. For $k\geq 2$, consider a maximum of $\sigma_1$. In the interior, [commuting the covariant derivatives](CapillaryLp/TraceLaplacian.lean#L66) yields, for every tangent vector $b$,
 
 $$
 \nabla^2\sigma_1(b,b)=(\Delta\tau)(b,b)-n\tau(b,b)+\sigma_1g(b,b).
 $$
 
-By concavity and the [trace inequality](CapillaryLp/TraceProduct.lean#L127), we obtain [$\binom{n}{k}^{1/k}\sigma_1\leq nF-\Delta F$](CapillaryLp/TraceLaplacian.lean#L195). The proof [expands the spherical Laplacian](CapillaryLp/TraceSpherical.lean#L109) of $s^{(q-1)/k}\phi^{1/k}$ and [estimates the five terms](CapillaryLp/TraceInterior.lean#L18).
+By concavity and the [lower bound for the trace of the linearization](CapillaryLp/TraceProduct.lean#L127), the [pointwise inequality](CapillaryLp/TraceLaplacian.lean#L198) at an [interior maximum](CapillaryLp/TraceLaplacian.lean#L272) implies
+
+$$
+\binom{n}{k}^{1/k}\sigma_1\leq nF-\Delta F.
+$$
+
+The proof [expands the spherical Laplacian](CapillaryLp/TraceSpherical.lean#L109) of $s^{(q-1)/k}\phi^{1/k}$ and [estimates the five terms](CapillaryLp/TraceInterior.lean#L18).
 
 At a boundary maximum, [tangential differentiation of the Robin condition](CapillaryLp/RimSpherical.lean#L63) implies $\tau(a,\mu)=0$. For tangent vectors $a,b$ to the boundary, the [Codazzi identity](CapillaryLp/RimSpherical.lean#L38) and [a second differentiation](CapillaryLp/RimSpherical.lean#L148) yield
 
@@ -98,23 +104,61 @@ $$
 (\nabla_\mu\tau)(a,b)=\cot\theta\bigl(\tau(\mu,\mu)g(a,b)-\tau(a,b)\bigr).
 $$
 
-Write $F^{\mu\mu}$ for the [derivative](CapillaryLp/ConormalRoot.lean#L17) of $F$ in the direction [$\mu^{\flat}\otimes\mu^{\flat}$](CapillaryLp/TraceRim.lean#L27). The [boundary inequality](CapillaryLp/BoundaryMaximum.lean#L42) reads
+In the [orthonormal eigenframe](CapillaryLp/AdaptedFrame.lean#L22) with first vector $\mu$, put $T=F^{\mu\mu}$, $r=\tau_{\mu\mu}$ and [$Z=\sum_i F^{ii}$](CapillaryLp/BoundaryMaximum.lean#L80). At a [boundary maximum](CapillaryLp/BoundaryMaximum.lean#L101), we have
 
 $$
-F^{\mu\mu}\sigma_1+\tau(\mu,\mu)\sum_i F^{ii}\leq (n+1)F+\tan\theta\,\nabla_\mu F.
+0\leq T\nabla_{\mu}\sigma_1\leq \cot\theta\bigl((n+1)F-T\sigma_1-Zr\bigr)+\nabla_{\mu}F.
 $$
 
-We [differentiate the prescribed power](CapillaryLp/ConormalData.lean#L18) and apply [Maclaurin’s inequality](CapillaryLp/TraceMinors.lean#L63) to the minors that omit the conormal direction. Substituting the [estimate with exponent $k/(k-1)$](CapillaryLp/ConormalMinor.lean#L48) into the boundary inequality yields a [uniform positive lower bound for $F^{\mu\mu}$](CapillaryLp/ConormalData.lean#L113) and an upper bound for $\sigma_1$.
+The [conormal derivative of the prescribed power](CapillaryLp/ConormalData.lean#L18) bounds $(n+1)F\cot\theta+\nabla_{\mu}F$ from above by a uniform constant $K$. By [Maclaurin’s inequality](CapillaryLp/TraceMinors.lean#L63) for the [minors omitting the conormal direction](CapillaryLp/ConormalMinor.lean#L59), we have
 
-**Theorem 5.1.** The proof derives the [spherical viscosity inequality](CapillaryLp/RankCovariant.lean#L74) for the least principal radius from the [reciprocal equation in affine coordinates](CapillaryLp/RankViscosity.lean#L109). The [strong minimum principle](CapillaryLp/RankStrict.lean#L57) and the positive minimum of $s$ imply strict convexity in the interior. At the boundary, the proof treats the [tangential](CapillaryLp/RankRim.lean#L142) and [conormal](CapillaryLp/RankRim.lean#L134) null directions separately. In the latter case, [differentiation of the equation](CapillaryLp/RankRim.lean#L94) and [Euler’s identity](CapillaryLp/RankRim.lean#L49) reduce the sign of the conormal derivative to the [logarithmic boundary condition](CapillaryLp/RankLog.lean#L103). Its [expression in terms of $\phi$](CapillaryLp/RankLog.lean#L131) is $\nabla_\mu\log\phi\geq-(k+q-1)\cot\theta$. The [Hopf estimate along the inward geodesic](CapillaryLp/RankGeodesic.lean#L17) contradicts the sign of the derivative in a [parallel null direction](CapillaryLp/RankGeodesic.lean#L86).
+$$
+0<c_1\leq \sigma_k\leq c_2rT+c_3T^{k/(k-1)}.
+$$
+
+Since $T> 0$, [division by $T$](CapillaryLp/ConormalMinor.lean#L114) and [substitution of the lower bound for $r$](CapillaryLp/ConormalMinor.lean#L128) yield
+
+$$
+0\leq T\nabla_{\mu}\sigma_1\leq
+\frac{\cot\theta}{c_2}Z\left(-\frac{c_1}{T}+c_3T^{1/(k-1)}\right)+K.
+$$
+
+The lower bound $Z\geq \binom{n}{k}^{1/k}$ implies a [uniform positive lower bound for $T$](CapillaryLp/ConormalMinor.lean#L142) and an [upper bound for $\sigma_1$](CapillaryLp/ConormalData.lean#L146).
+
+**Theorem 5.1.** The [Rayleigh minimum](CapillaryLp/RankSpectrum.lean#L50) equals the least eigenvalue of $\tau^{\sharp}[s]$. The [spherical viscosity inequality](CapillaryLp/RankCovariant.lean#L74) follows from the [reciprocal equation in affine coordinates](CapillaryLp/RankViscosity.lean#L109). The [strong minimum principle](CapillaryLp/RankStrict.lean#L57) and positivity at an interior minimum of $s$ imply strict convexity in the interior.
+
+At a boundary point, choose an [orthonormal eigenframe](CapillaryLp/RankFrame.lean#L15) with first vector $\mu$. For $f=s^{(q-1)/k}\phi^{1/k}$, differentiating $F=f$ in the conormal direction and [summing the tangential terms](CapillaryLp/RankBoundary.lean#L110) yields
+
+$$
+F^{\mu\mu}\nabla_{\mu}\tau_{\mu\mu}
+=\nabla_{\mu}f+\sum_{\alpha\geq 2}F^{\alpha\alpha}(\tau_{\alpha\alpha}-\tau_{\mu\mu})\cot\theta.
+$$
+
+If $\tau_{\mu\mu}=0$, then by [Euler’s identity](CapillaryLp/RankBoundary.lean#L131) and the [positivity of $F^{\mu\mu}$](CapillaryLp/RankTensor.lean#L117), we have
+
+$$
+\nabla_{\mu}\tau_{\mu\mu}=\frac{\nabla_{\mu}f+f\cot\theta}{F^{\mu\mu}}.
+$$
+
+By the Robin condition on $s$, the [logarithmic boundary condition](CapillaryLp/RankLog.lean#L134) takes the form
+
+$$
+\nabla_{\mu}\log f\geq -\cot\theta
+\quad\Longleftrightarrow\quad
+\nabla_{\mu}\log\phi\geq -(k+q-1)\cot\theta.
+$$
+
+By the [hypothesis on $\phi$](CapillaryLp/RankLog.lean#L151), the [conormal derivative of $\tau_{\mu\mu}$](CapillaryLp/RankRim.lean#L39) is nonnegative. For a [tangential null direction](CapillaryLp/RankRim.lean#L53), the same sign follows from the boundary identity for $\nabla_{\mu}\tau$. In either case, [parallel transport](CapillaryLp/RankRim.lean#L71) along the inward geodesic contradicts the [Hopf estimate](CapillaryLp/RankGeodesic.lean#L97). In §6, [strict convexity](CapillaryLp/WeakPower.lean#L33) follows from [Theorem 5.1](CapillaryLp/FullRank.lean#L59) applied to $\psi_q$.
 
 ## Section 6 · Existence, linearization and uniqueness
 
-**Lemma 6.1, p. 25.** The proof of [`DiskSpace.lemma_6_1_start`](CapillaryLp/FrechetResult.lean#L61) constructs the initial solution and proves the isomorphism for $m\in\{2,4\}$ and $0<\alpha<1$. In [`DiskSpace.FrechetIso`](CapillaryLp/FrechetSystem.lean#L33), the derivative is a continuous linear equivalence onto the product of the even interior and boundary spaces of orders $m-2$ and $m-1$. The [interior spaces](CapillaryLp/ClosedSpaces.lean) are closed spaces of even Hölder functions on the disk. The [boundary space](CapillaryLp/BoundarySpace.lean) consists of traces, with the quotient norm. The [intrinsic linearization](CapillaryLp/InitialSphere.lean#L64) has interior part $a^{ij}\nabla^2_{ij}v+\operatorname{tr}(a)v$, where $a^{ij}=\sigma_k^{ij}(\tau^\sharp[s_1])$. The boundary part is $-Mv$, where $Mv=\nabla_{-\mu}v+\cot\theta\,v$.
+**Lemma 6.1, p. 25.** The proof of [`DiskSpace.lemma_6_1_start`](CapillaryLp/FrechetResult.lean#L59) constructs the initial solution and proves the isomorphism for $m\in\{2,4\}$ and $0<\alpha<1$. In [`DiskSpace.FrechetIso`](CapillaryLp/FrechetSystem.lean#L33), the derivative is a continuous linear equivalence onto the product of the even interior and boundary spaces of orders $m-2$ and $m-1$. The [interior spaces](CapillaryLp/ClosedSpaces.lean) are closed spaces of even Hölder functions on the disk. The [boundary space](CapillaryLp/BoundarySpace.lean) consists of traces, with the quotient norm. The [intrinsic linearization](CapillaryLp/InitialSphere.lean#L64) has interior part $a^{ij}\nabla^2_{ij}v+\operatorname{tr}(a)v$, where $a^{ij}=\sigma_k^{ij}(\tau^\sharp[s_1])$. The boundary part is $-Mv$, where $Mv=\nabla_{-\mu}v+\cot\theta\,v$.
 
-For $m=2$, [stereographic projection](CapillaryLp/StereoSolution.lean#L17) maps the even $C^{2,\alpha}$ functions satisfying the homogeneous Robin condition onto a closed subspace of the even Hölder space on $B_{\tan(\theta/2)}(0)$. The [coefficient of the inward normal derivative](CapillaryLp/StereoRobinSpace.lean#L18) in $M$ is $1/(1+\cos\theta)$. The [interior operator in these coordinates](CapillaryLp/LLNInitial.lean#L21) includes the first and zeroth order terms from the change of coordinates.
+For $m=2$, [stereographic projection](CapillaryLp/RobinFredholm.lean#L63) transports the full pair $(L,-M)$ to the disk $B_{\tan(\theta/2)}(0)$. The [interior operator](CapillaryLp/LLNInitial.lean#L21) includes the first and zeroth order terms from the change of coordinates. The [coefficient of the inward normal derivative](CapillaryLp/StereoRobinSpace.lean#L18) in $M$ is $1/(1+\cos\theta)$. This coefficient determines the factor in the [even extension of arbitrary boundary data](CapillaryLp/StereoLift.lean#L59).
 
-The [Fredholm argument](CapillaryLp/SigmaIso.lean#L50) applies to the conjugate operators on these spaces. The proof constructs a shifted inverse in the affine chart and transports it to the stereographic disk. In terms of the spherical support function $s_1$, the shift subtracts $(k/2)\sigma_k(\tau^\sharp[s_1])v/s_1$. This term defines a compact map. The original operator has [trivial kernel](CapillaryLp/SigmaIso.lean#L36) and is invertible. A lift accounts for nonzero boundary data. [Boundary regularity](CapillaryLp/FourthIso.lean#L23) yields the isomorphism for $m=4$, which the degree argument uses [at $q=1$](CapillaryLp/LLNInitial.lean#L31).
+The [shifted interior and boundary operators](CapillaryLp/RobinReflection.lean#L16) commute with reflection. By [uniqueness](CapillaryLp/RobinReflection.lean#L43), reflection preserves the [solution for even data](CapillaryLp/RobinReflection.lean#L71). Thus the [shifted isomorphism](CapillaryLp/RobinPair.lean#L119) acts on the full even space of order two. In spherical coordinates, the shift subtracts $(k/2)\sigma_k(\tau^{\sharp}[s_1])v/s_1$ from $Lv$ and leaves $-Mv$ unchanged. The [compactness of the zeroth order term](CapillaryLp/RobinPair.lean#L44) implies that the full pair is [Fredholm of index zero](CapillaryLp/RobinFredholm.lean#L74). The [triviality of the kernel](CapillaryLp/RobinPair.lean#L78) implies [invertibility](CapillaryLp/RobinFredholm.lean#L102).
+
+For $m=4$, the [solution at order two](CapillaryLp/RobinRegularity.lean#L27) belongs to $C^{4,\alpha}$ by [boundary regularity](CapillaryLp/RobinRegularity.lean#L65). The proof of the initial index uses [Lemma 6.1](CapillaryLp/RobinRegularity.lean#L93) at [$q=1$](CapillaryLp/LLNInitial.lean#L31).
 
 ### The degree argument on p. 24
 
@@ -125,7 +169,7 @@ $$
 E_q(s)=\bigl(\sigma_k(\tau^\sharp[s])-s^{q-1}\psi_q,\ \nabla_\mu s-\cot\theta\,s\bigr).
 $$
 
-For $a=(q+k-1)/(p+k-1)$, the [bounds along the path](CapillaryLp/WeakPower.lean#L87) are $\phi_0\leq\phi_0^a\leq\psi_q\leq\phi_1^a\leq\phi_1$, with $0<\phi_0<1<\phi_1$. At $q=1$, the [initial problem](CapillaryLp/WeakPower.lean#L71) has datum $\phi^{k/(p+k-1)}$.
+For $a=(q+k-1)/(p+k-1)$, the [bounds along the path](CapillaryLp/WeakPower.lean#L96) are $\phi_0\leq\phi_0^a\leq\psi_q\leq\phi_1^a\leq\phi_1$, with $0<\phi_0<1<\phi_1$. At $q=1$, the [initial problem](CapillaryLp/WeakPower.lean#L80) has datum $\phi^{k/(p+k-1)}$.
 
 The [a priori estimates](CapillaryLp/AdmissibleDomain.lean#L358) determine $C,c_0,\delta_0>0$. For $R>C$, the [open set](CapillaryLp/AdmissibleDomain.lean#L124) $\mathcal O$ consists of the even $C^{4,\alpha}$ functions satisfying
 
@@ -201,7 +245,7 @@ $$
 
 The implicit function theorem on the even $C^{2,\alpha}$ space with homogeneous Robin data proves [`DiskSpace.Continuation.local_exists`](CapillaryLp/PathOpen.lean#L21). The uniform estimate in [`DataPath.holder`](CapillaryLp/PathHolder.lean#L78) permits passage to a limit. By [`DiskSpace.Level.solution`](CapillaryLp/Regularity.lean#L48), the limit is smooth and strictly convex. The set of parameters for which a solution exists is closed by [`DiskSpace.Continuation.closed`](CapillaryLp/PathClosed.lean#L52).
 
-**The family in the paper.** For $\psi_q=\phi^{(q+k-1)/(p+k-1)}$, the declaration [`section_6`](CapillaryLp/EndpointResult.lean#L39) proves existence and uniqueness on the entire interval $[1,p]$. For any positive even $C^4$ solution with $\tau[s]\geq 0$, [`WeakSupport.smooth_rep`](CapillaryLp/WeakPower.lean#L56) constructs a smooth representative by [`DiskSpace.Level.solution`](CapillaryLp/Regularity.lean#L48). The bounds in [`section_6_estimates`](CapillaryLp/WeakPower.lean#L111) are uniform in $q$.
+**The family in the paper.** For $\psi_q=\phi^{(q+k-1)/(p+k-1)}$, the declaration [`section_6`](CapillaryLp/EndpointResult.lean#L39) proves existence and uniqueness on the entire interval $[1,p]$. For any positive even $C^4$ solution with $\tau[s]\geq 0$, [`WeakSupport.smooth_rep`](CapillaryLp/WeakPower.lean#L65) constructs a smooth representative by [`DiskSpace.Level.solution`](CapillaryLp/Regularity.lean#L48). The bounds in [`section_6_estimates`](CapillaryLp/WeakPower.lean#L120) are uniform in $q$.
 
 The bounded open set is [`DiskSpace.Operators.domain`](CapillaryLp/AdmissibleDomain.lean#L124). The declarations [`DiskSpace.Operators.uniform_elliptic`](CapillaryLp/AdmissibleDomain.lean#L678) and [`DiskSpace.Operators.Margin.boundary`](CapillaryLp/AdmissibleDomain.lean#L381) prove uniform ellipticity on the closure and exclude boundary zeros. The proof of [`DiskSpace.section_6_system`](CapillaryLp/PowerEquation.lean#L765) treats the nonlinear map on even $C^{4,\alpha}$ functions. Its unique zero at each exponent lies in the open set and has invertible linearization. The map from the exponent to the support function is smooth by [`DiskSpace.section_6_fourth`](CapillaryLp/PowerEquation.lean#L779).
 

@@ -1,4 +1,5 @@
 import CapillaryLp.TraceCommutation
+import CapillaryLp.ConormalRoot
 
 /-! # Lemma 4.1 at an interior maximum of the sum of the principal radii -/
 
@@ -84,11 +85,12 @@ theorem spherical_commute (hn : 1 ≤ n) (hu : Cap R u) (hc : ContDiffAt ℝ 4 u
   unfold F
   ring
 
-/-- At a trace maximum the two metric derivatives contribute the trace term and twice the area. -/
+/-- Contract the commutation identity with the linearization at an interior point. -/
 theorem upper (hn : 1 ≤ n) (hu : Cap R u) (hc : ContDiffAt ℝ 4 u x) (hx : ‖x‖ < R)
-    (hm : IsMaxOn (sigma 1 u) (disk n R) x) (k : ℕ) (hk : 1 ≤ k) (hkn : k ≤ n) :
-    tr (Hess w x) (Hess (linearArea k u x) 0) ≤
-      -(1 / w x) * (sigma 1 u x * slot k (Hess u x) (Hess w x) (Hess w x) +
+    (k : ℕ) (hk : 1 ≤ k) (hkn : k ≤ n) :
+    tr (Hess w x) (Hess (linearArea k u x) 0) =
+      slot k (Hess u x) (Hess w x) (covMatrix (sigma 1 u) x) -
+      (1 / w x) * (sigma 1 u x * slot k (Hess u x) (Hess w x) (Hess w x) +
         2 * area k u x) := by
   let F := Hess (pull x u)
   let L := tr (Hess w x)
@@ -96,10 +98,6 @@ theorem upper (hn : 1 ≤ n) (hu : Cap R u) (hc : ContDiffAt ℝ 4 u x) (hx : �
   have hy := mem_disk.mpr hx.le
   have hf : ContDiffAt ℝ 2 F 0 := cd4_Hess (pull_cd0 hc)
   have hfg := centered_cd (sigma_one_cd hn hc)
-  have hmax : ∀ᶠ z in 𝓝 0, (sigma 1 u ∘ recenter x) z ≤ sigma 1 u x := by
-    filter_upwards [recenter_mem hx] with z hz
-    exact hm hz
-  have he₀ : (sigma 1 u ∘ recenter x) 0 = sigma 1 u x := by simp
   have hp := Hess_w_pos x
   have hh := hu.Hess_posDef hy
   have hpos : 0 < sigma 1 u x := by
@@ -111,24 +109,25 @@ theorem upper (hn : 1 ≤ n) (hu : Cap R u) (hc : ContDiffAt ℝ 4 u x) (hx : �
   let Y := sigma 1 u x • Hess w x + (2:ℝ) • Hess u x
   have hs : Y.IsHermitian := (hp.smul hpos).isHermitian.add
     (hh.smul (by norm_num : (0:ℝ) < 2)).isHermitian
-  have hle : (-(1/w x) • Y - Hess f 0).PosSemidef := by
-    refine psd_form ((hs.smul (star_trivial _)).sub (isHermitian_hessianMatrix hbf)) fun b => ?_
-    have hb := local_second hfg contDiffAt_const he₀ hmax b
-    have hz : D2 (fun _ : E n => sigma 1 u x) 0 = 0 := by simp [D2]
-    rw [centered_cov (sigma_one_cd hn hc),spherical_commute hn hu hc hx,
-      tau_laplace hn hc,tau_support (hu.reg _ hy),metric_eq,hz] at hb
-    change D2 f 0 b b + _ - _ + _ ≤ (0:ℝ) at hb
-    rw [form_sub,form_smul,form_Hess hbf]
+  have he : Hess f 0 = covMatrix (sigma 1 u) x - (1/w x) • Y := by
+    rw [centered_matrix (sigma_one_cd hn hc)]
+    refine diag_ext (isHermitian_hessianMatrix hbf)
+      ((isHermitian_hessianMatrix hfg).sub (hs.smul (star_trivial _))) fun b => ?_
+    rw [form_sub,form_smul,form_Hess hbf,form_Hess hfg,
+      centered_cov (sigma_one_cd hn hc),spherical_commute hn hu hc hx,
+      tau_laplace hn hc,tau_support (hu.reg _ hy),metric_eq]
     unfold Y
     rw [form_add,form_smul,form_smul,form_Hess (w_cd2 x),form_Hess (hu.reg _ hy)]
-    simp only [div_eq_mul_inv] at hb ⊢
-    linarith only [hb]
-  have hs' := slot_mono hh.posSemidef hp.posSemidef hle k
-  unfold Y at hs'
-  rw [map_smul,map_add,map_smul,map_smul,smul_eq_mul,smul_eq_mul,smul_eq_mul,slot_left hk hkn] at hs'
+    change D2 f 0 b b = D2 f 0 b b + _ - _ + _ - _
+    ring
   unfold linearArea
   rw [commute (pull_cd0 hc)]
-  exact hs'
+  change slot k (Hess u x) (Hess w x) (Hess f 0) = _
+  rw [he]
+  unfold Y
+  rw [map_sub,map_smul,map_add,map_smul,map_smul,smul_eq_mul,smul_eq_mul,
+    smul_eq_mul,slot_left hk hkn]
+  rfl
 
 variable {J q : ℝ} {φ : E n → ℝ}
 
@@ -190,14 +189,18 @@ theorem centered_power (hu : Cap R u) (hx : ‖x‖ < R)
   ring
 
 
-/- The trace inequality for the kth root at a maximum of the sum of the radii. -/
-set_option maxHeartbeats 600000 in
-theorem laplace_inequality (hu : Cap R u) (hx : ‖x‖ < R)
+/-- Contraction of F^{ij} with a covariant tensor in the spherical metric. -/
+def linearizedRoot (k : ℕ) (u : E n → ℝ) (x : E n) (A : Mat n) :=
+  rootDirection k (Hess u x) (Hess w x) (w x • A)
+
+set_option maxHeartbeats 800000 in
+/-- Concavity and commutation before imposing the maximum condition on σ₁. -/
+theorem trace_inequality (hu : Cap R u) (hx : ‖x‖ < R)
     (hc : ContDiffAt ℝ 4 u x) (hk : 1 ≤ k) (hkn : k ≤ n)
     (hf : ContDiffAt ℝ 2 F x) (hpos : Positive R F)
-    (he : ∀ y ∈ disk n R, F y ^ k = sigma k u y)
-    (hm : IsMaxOn (sigma 1 u) (disk n R) x) :
-    (n.choose k:ℝ) ^ (1 / (k:ℝ)) * sigma 1 u x ≤ n * F x - laplace F x := by
+    (he : ∀ y ∈ disk n R, F y ^ k = sigma k u y) :
+    linearizedRoot k u x (gMat x) * sigma 1 u x ≤
+      linearizedRoot k u x (covMatrix (sigma 1 u) x) + n * F x - laplace F x := by
   let L := tr (Hess w x)
   let P := Hess w x
   let H := Hess u x
@@ -242,33 +245,74 @@ theorem laplace_inequality (hu : Cap R u) (hx : ‖x‖ < R)
     rw [slot_left (by omega) (by omega),← md_rev _ _ hkn]
     change l * (_ * m) = _
     ring
-  have hupp := upper hn hu hc hx hm k hk hkn
+  have hupp := upper hn hu hc hx k hk hkn
   change m / F x * L (covMatrix F x) - d * n ≤
     L (Hess (linearArea k u x) 0) + l * L (Hess A 0) at hl
   rw [hc'] at hl
-  have hupp' := hl.trans (add_le_add_left hupp _)
+  have hupp' := hl.trans (add_le_add_left hupp.le _)
   have hf' : ((n.choose k:ℝ) * md k H P / P.det) ^ (1 / (k:ℝ)) = F x := by
     change sigma k u x ^ _ = _
     rw [← he _ hy,one_div,← Real.rpow_natCast,Real.rpow_rpow_inv hfp.le (by exact_mod_cast
       (show k ≠ 0 by omega))]
-  have ht := root_trace hk hkn hh hp
-  rw [hf',le_div_iff₀ (md_pos hh hp k)] at ht
+  unfold l d at hupp'
+  rw [Nat.cast_sub hkn] at hupp'
+  have hw := w_pos x
+  have hk' : 0 < (k:ℝ) := by exact_mod_cast hk
+  unfold linearizedRoot
+  rw [gMat_eq,smul_inv_smul₀ hw.ne',rootDirection_eq hk hkn hh hp,
+    rootDirection_eq hk hkn hh hp,hf',map_smul,smul_eq_mul,laplace,metric_trace hn]
+  change F x * slot k H P P / m * sigma 1 u x ≤
+    F x * (w x * slot k H P (covMatrix (sigma 1 u) x)) / m + n * F x - w x * L (covMatrix F x)
+  change m / F x * _ - _ ≤ _ - _ * (_ + 2 * m) + _ at hupp'
+  field_simp at hupp' ⊢
+  apply le_of_mul_le_mul_left _ hk'
+  linarith only [hupp']
+
+/-- At the maximum, the covariant Hessian of σ₁ is negative semidefinite. -/
+theorem laplace_inequality (hu : Cap R u) (hx : ‖x‖ < R)
+    (hc : ContDiffAt ℝ 4 u x) (hk : 1 ≤ k) (hkn : k ≤ n)
+    (hf : ContDiffAt ℝ 2 F x) (hpos : Positive R F)
+    (he : ∀ y ∈ disk n R, F y ^ k = sigma k u y)
+    (hm : IsMaxOn (sigma 1 u) (disk n R) x) :
+    (n.choose k:ℝ) ^ (1 / (k:ℝ)) * sigma 1 u x ≤ n * F x - laplace F x := by
+  have hn := hk.trans hkn
+  have hy := mem_disk.mpr hx.le
+  have hp := Hess_w_pos x
+  have hh := hu.Hess_posDef hy
+  have hw := w_pos x
   have hσ : 0 ≤ sigma 1 u x := by
     have := area_pos hu 1 hy
     have := hp.det_pos
     rw [sigma,Nat.choose_one_right]
     positivity
-  apply le_of_mul_le_mul_right _ ha
-  refine le_trans (le_of_eq (mul_right_comm _ _ _)) ((mul_le_mul_of_nonneg_right ht hσ).trans ?_)
-  unfold l d at hupp'
-  rw [Nat.cast_sub hkn] at hupp'
-  have := w_pos x
-  have hk' : 0 < (k:ℝ) := by exact_mod_cast hk
-  rw [laplace,metric_trace hn]
-  change _ ≤ (n * F x - w x * L (covMatrix F x)) * m
-  change m / F x * _ - _ ≤ _ * (_ + 2 * m) + _ at hupp'
-  field_simp at hupp'
-  apply le_of_mul_le_mul_left _ hk'
-  linarith only [hupp']
+  have hs := sigma_one_cd hn hc
+  have hfg := centered_cd hs
+  have hmax : ∀ᶠ z in 𝓝 0, (sigma 1 u ∘ recenter x) z ≤ sigma 1 u x := by
+    filter_upwards [recenter_mem hx] with z hz
+    exact hm hz
+  have he₀ : (sigma 1 u ∘ recenter x) 0 = sigma 1 u x := by simp
+  have hneg : (-covMatrix (sigma 1 u) x).PosSemidef := by
+    rw [centered_matrix hs]
+    refine psd_form (isHermitian_hessianMatrix hfg).neg fun b => ?_
+    have hb := local_second hfg contDiffAt_const he₀ hmax b
+    have hz : D2 (fun _ : E n => sigma 1 u x) 0 = 0 := by simp [D2]
+    rw [hz] at hb
+    have hform (A : Mat n) : form (-A) b b = -form A b b := by
+      rw [← neg_one_smul ℝ A,form_smul,neg_one_mul]
+    rw [hform,form_Hess hfg,neg_nonneg]
+    exact hb
+  have ht : (n.choose k:ℝ) ^ (1 / (k:ℝ)) ≤ linearizedRoot k u x (gMat x) := by
+    rw [linearizedRoot,gMat_eq,smul_inv_smul₀ hw.ne',rootDirection_eq hk hkn hh hp]
+    exact root_trace hk hkn hh hp
+  have hlin : linearizedRoot k u x (covMatrix (sigma 1 u) x) ≤ 0 := by
+    have h := slot_nn hh.posSemidef hp.posSemidef hneg k
+    rw [map_neg,neg_nonneg] at h
+    rw [linearizedRoot,rootDirection_eq hk hkn hh hp,map_smul,smul_eq_mul]
+    have := hp.det_pos
+    have := md_pos hh hp k
+    exact div_nonpos_of_nonpos_of_nonneg (mul_nonpos_of_nonneg_of_nonpos
+      (by positivity) (mul_nonpos_of_nonneg_of_nonpos hw.le h)) (by positivity)
+  have h := trace_inequality hu hx hc hk hkn hf hpos he
+  linarith only [mul_le_mul_of_nonneg_right ht hσ,h,hlin]
 
 end CapillaryLp.TraceEstimate

@@ -1,4 +1,4 @@
-import CapillaryLp.RankStrict
+import CapillaryLp.RankSpectrum
 
 /-! # Theorem 5.1. Positivity of every principal radius -/
 noncomputable section
@@ -78,13 +78,23 @@ theorem theorem_5_1 (hθ : Acute θ) (hk : 1 ≤ k) (hkn : k < n) (hq : 1 ≤ q)
     intro y hy
     rw [← sigma_eigen (hu.c3.c2 _ hy) hkn.le]
     simpa only [support_lift] using he y hy
-  have hh := (rank_equation hθ.tan_pos hk hkn hq hp hd hu (fun x hx =>
-    mul_pos (w_pos x) (hpos x hx)) (lift_convex hθ hs.c3 hc hr) he').cap
+  have h := rank_equation hθ.tan_pos hk hkn hq hp hd hu (fun x hx =>
+    mul_pos (w_pos x) (hpos x hx)) (lift_convex hθ hs.c3 hc hr) he'
+  have hh : Cap (Real.tan θ) (lift s) := by
+    apply h.cap_of_log
+    intro x hx
+    have hm := mem_disk.mpr hx.le
+    have hcont := (hφ x hm).continuousAt
+    rw [show (Real.tan θ)⁻¹ = Real.cot θ by
+          rw [Real.cot_eq_cos_div_sin,Real.tan_eq_sin_div_cos,inv_div],
+        h.conormal_log_phi hq hcont (hp x hm) hx,h.log_phi_iff hq hcont (hp x hm) hx]
+    exact hb x hx
   intro x hx i
-  have ht := tauMat_pos hh hx
-  rw [support_lift] at ht
-  exact (raised_pos ht (gMat_pos x)).eigenvalues_pos i
-
+  have hn : 0 ≤ leastRadius (lift s) x := (h.leastRadius_lower hx).mpr (by
+    simpa only [zero_mul] using h.convex.nn x hx)
+  have hl : 0 < leastRadius (lift s) x := lt_of_le_of_ne hn (fun hz =>
+    (h.leastRadius_zero_iff hx).mp hz.symm (hh.pos x hx))
+  exact hl.trans_le ((h.leastRadius_eigen hx (hs.c3.c2 x hx)).2 ⟨i,rfl⟩)
 
 end CapillaryLp
 

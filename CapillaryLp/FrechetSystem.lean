@@ -44,12 +44,12 @@ theorem Background.support_class (h : Background R k u) (M : HolderModel n R α 
   exact M.of_even hr.low (regular_smooth hr.high.le hc m) fun x hx => by
     rw [support,support,h.even x hx,w_neg]
 
-theorem Background.frechet (h : Background R k u)
+theorem Background.frechet_full (h : Background R k u)
     (M : HolderModel n R α (m+2) ℝ) (N : HolderModel n R α m ℝ)
     (J : HolderModel n R α (m+1) ℝ) (hr : RangeCondition R α)
-    (hφ : EqOn (sigma k u) φ (disk n R)) (hi : HomogeneousIso R α m (sigmaOperator k u)) :
+    (hφ : EqOn (sigma k u) φ (disk n R))
+    (hh : InverseData R α m (sigmaOperator k u) (conormalFactor R)) :
     FrechetIso M N J k φ (support u) := by
-  have hh := hi.full hr (sigmaOperator_data hr.pos h.smooth h.even k)
   obtain ⟨L,hL⟩ := hh.spherical M N J hr
   obtain ⟨S,hS,hS'⟩ := holder_sigma M N hr k
   have hs : EvaluatesSigma M N k S := hS'
@@ -82,6 +82,13 @@ theorem Background.frechet (h : Background R k u)
       exact Prod.ext (N.ext_even hr.pos
         ((hs.deriv_at_support hS h.high.le h.cap.reg hf hz hv).trans (hL v f hf hv).1)) rfl
     rwa [heq] at hd
+
+theorem Background.frechet (h : Background R k u)
+    (M : HolderModel n R α (m+2) ℝ) (N : HolderModel n R α m ℝ)
+    (J : HolderModel n R α (m+1) ℝ) (hr : RangeCondition R α)
+    (hφ : EqOn (sigma k u) φ (disk n R)) (hi : HomogeneousIso R α m (sigmaOperator k u)) :
+    FrechetIso M N J k φ (support u) :=
+  h.frechet_full M N J hr hφ (hi.full hr (sigmaOperator_data hr.pos h.smooth h.even k))
 
 end CapillaryLp.DiskSpace
 

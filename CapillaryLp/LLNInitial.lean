@@ -29,16 +29,16 @@ theorem InitialSphere.stereo (hk : k ≤ n) {x : E n} (hu : ContDiffAt ℝ 2 u x
 /-- At q = 1 the derivative of the prescribed power vanishes.
 The remaining pair is the isomorphism of Lemma 6.1 for m = 4. -/
 theorem FamilySystem.initial_iso (F : FamilySystem O J p φ)
-    (U : HolderModel n (radius θ) α 4 ℝ) (V : HolderModel n (radius θ) α 2 ℝ)
-    (W : HolderModel n (radius θ) α 3 ℝ) (G : HolderModel n (radius θ) α 0 ℝ)
+    (U : HolderModel n (radius θ) α 4 ℝ)
+    (W : HolderModel n (radius θ) α 3 ℝ)
     (hθ : Acute θ) (h : Background (Real.tan θ) k u)
     (hu : Solves (Real.tan θ) k 1 (psi k p φ 1) u)
     (he : EqOn (M.function z₀) (support u) (disk n (Real.tan θ))) :
     (F.linearization 1 z₀).IsInvertible := by
-  have h₂ := h.stereo_second hθ O.range V G
-  have hi := (h.upgrade_second O.range h₂).full O.range
-    (sigmaOperator_data O.range.pos h.smooth h.even k)
-  obtain ⟨L,hL⟩ := hi.spherical M N J O.range
+  have hi := lemma_6_1 hθ h.low h.high O.range.low O.range.high (m:=4) (Or.inr rfl)
+    (hu.geometric hθ h.high.le h.smooth h.even)
+  rw [affineSupport_point] at hi
+  obtain ⟨L,hL⟩ := hi.on_models h M N J O.range
   have hl : F.linearization 1 z₀ = L.toContinuousLinearMap := by
     refine ContinuousLinearMap.ext fun z => ?_
     obtain ⟨s,hs,_,_,hs',hv'⟩ := stereoPull_rep M U hθ O.range.low O.range.high.le z

@@ -40,7 +40,16 @@ theorem WeakSupport.solves (h : WeakSupport θ k q φ s) (hθ : Acute θ)
     simpa only [support_lift] using h.prescribed.equation x hx
   have hp : Positive (Real.tan θ) (lift s) := fun _ hx => mul_pos (w_pos _) (h.positive _ hx)
   have hr := lift_convex hθ h.regular.c3 h.convex h.prescribed.robin
-  exact ⟨(rank_equation hθ.tan_pos hk hkn hq hφ.pos (hφ.datum hθ) hc hp hr he).cap,hp,he⟩
+  have hs := theorem_5_1 hθ hk hkn hq hφ.smooth.reg hφ.pos hφ.convex hφ.conormal
+    h.regular h.positive h.convex h.prescribed.robin h.prescribed.equation
+  refine ⟨⟨hc.c3.c2,?_,hr.robin⟩,hp,he⟩
+  intro x hx a ha
+  let radii := (raised_symm (gMat x) (tauMat_symm (h.regular.c3.c2 x hx))).eigenvalues
+  have hn : 0 < n := (Nat.zero_le k).trans_lt hkn
+  obtain ⟨i,_,hi⟩ := Finset.exists_min_image Finset.univ radii ⟨⟨0,hn⟩,Finset.mem_univ _⟩
+  have hl := (principal_radii_lower (h.regular.c3.c2 x hx) (radii i)).mp
+    (fun j => hi j (Finset.mem_univ _))
+  exact (mul_pos (hs x hx i) (D2_w_pos x ha)).trans_le (hl a)
 
 theorem WeakSupport.lift_even (h : WeakSupport θ k q φ s) : EvenOn (Real.tan θ) (lift s) := by
   intro x hx

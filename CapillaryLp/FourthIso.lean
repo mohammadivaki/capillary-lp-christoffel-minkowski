@@ -41,16 +41,4 @@ theorem Background.both (h : Background R k u) (hr : RangeCondition R α)
   · exact h.isomorphism hr (h.hom_second hr)
   exact h.isomorphism hr (h.hom_fourth hr)
 
-/-- The linearization at the even solution for p = 1, including the boundary term. -/
-theorem lemma_6_1 {θ : ℝ} {φ : E n → ℝ} {X : E n → Space n} (hθ : Acute θ)
-    (hk : 1 ≤ k) (hkn : k < n) (hα : 0 < α) (hα' : α < 1) (hm : m = 2 ∨ m = 4)
-    (hX : GeometricSolution θ k 1 φ X) :
-    LinearizedIso (Real.tan θ) k α (m-2) (affineSupport X) := by
-  have hs := hX.solves (lt_of_le_of_lt (Nat.zero_le k) hkn) hθ hkn.le
-  have h : Background (Real.tan θ) k (affineSupport X) :=
-    ⟨hk,hkn,hX.gauss.affine_smooth,hs.cap,hs.pos,affine_even hX.even⟩
-  exact h.both ⟨hθ.tan_pos,hα,hα'⟩ hm
-
-
 end CapillaryLp.DiskSpace
-

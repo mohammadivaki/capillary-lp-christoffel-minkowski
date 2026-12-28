@@ -1,5 +1,4 @@
-import CapillaryLp.RimSpherical
-import CapillaryLp.PrincipalSlot
+import CapillaryLp.AdaptedFrame
 
 /-! # The tangential and normal parts of the radial derivative at the rim -/
 
@@ -106,6 +105,8 @@ theorem cross_form (hR : 0 < R) (hx : ‖x‖ = R) (hh : H.IsHermitian)
   field_simp
   ring
 
+/-- At the boundary the adapted frame diagonalizes τ. Contract the tangential
+identity and the conormal entry with the linearization of each area density. -/
 theorem tangent_slots (hR : 0 < R) (hu : Cap R u) (hc : C3 R u) (hx : ‖x‖ = R)
     {r : ℝ} (he : D2 u x x x = r * D2 w x x x) :
     ∃ γ : ℝ, ∀ j, 1 ≤ j → j ≤ n →
@@ -127,18 +128,31 @@ theorem tangent_slots (hR : 0 < R) (hu : Cap R u) (hc : C3 R u) (hx : ‖x‖ = 
     rw [form_sub,form_smul,normal_form,ha,form_sub,form_add,form_smul,form_D_Hess (hc _ hm),
       form_Hess (hu.reg _ hm),form_Hess (w_cd2 x),tangential_component hR hu (hc _ hm) hx ha he]
     simp
-  obtain ⟨b,hb,hb'⟩ := cross_form hR hx (hv.sub ((normal_psd x).isHermitian.smul (show IsSelfAdjoint γ from star_trivial _))) ht
-    (by unfold γ; rw [form_sub,form_smul,div_mul_cancel₀ _ h₀.ne',sub_self])
+  obtain ⟨B⟩ := RankEquation.robin_frame hR hu.reg hu.robin hx
+  have hs : (V - γ • normalPart x).IsHermitian :=
+    hv.sub ((normal_psd x).isHermitian.smul (show IsSelfAdjoint γ from star_trivial _))
+  have hd (i : Option (RankEquation.TangentIndex x)) :
+      form (V - γ • normalPart x) (B.dir R i) (B.dir R i) = 0 := by
+    cases i with
+    | none =>
+      have hz : form (V - γ • normalPart x) x x = 0 := by
+        unfold γ
+        rw [form_sub,form_smul,div_mul_cancel₀ _ h₀.ne',sub_self]
+      rw [RankEquation.RimFrame.dir,mu]
+      unfold form at hz ⊢
+      rw [WithLp.ofLp_smul,mulVec_smul,dotProduct_smul,smul_dotProduct,hz]
+      simp
+    | some i =>
+      apply ht
+      rw [RankEquation.RimFrame.dir,real_inner_smul_right,B.tangent,mul_zero]
   refine ⟨γ,fun j hj hj' => ?_⟩
-  have h := (slot_cross hj' hh (Hess_w_pos x).isHermitian (principal hR hu hx he) hb).resolve_right
-    (by omega)
-  rw [normal_act,symOuter_smul,map_smul,smul_eq_mul,mul_eq_zero] at h
-  have h' := h.resolve_left (by positivity)
-  unfold V at hb'
-  rw [← hb',map_sub,map_sub,map_add,map_smul,map_smul,slot_left hj hj',smul_eq_mul,
-    smul_eq_mul] at h'
+  have hz := B.slot_sum hR hu.reg hu.robin hx hj hj' hs
+  simp only [hd,mul_zero,Finset.sum_const_zero] at hz
+  unfold V at hz
+  rw [map_sub,map_sub,map_add,map_smul,map_smul,slot_left hj hj',smul_eq_mul,
+    smul_eq_mul] at hz
   unfold area mixedHess
-  linarith only [h']
+  linarith only [hz]
 
 theorem metric_derivative (hx : x ≠ 0) :
     fderiv ℝ (Hess w) x x =

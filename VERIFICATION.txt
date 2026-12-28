@@ -1,5 +1,5 @@
 $ lake build CapillaryLp
-Build completed successfully (15437 jobs).
+Build completed successfully (15459 jobs).
 
 $ lake env lean Verify.lean
 Lean generated the runtime implementation CapillaryLp.DiskSpace.Mixed._unsafe_rec.
@@ -10,12 +10,15 @@ Lean generated the runtime implementation CapillaryLp.DiskSpace.orders._unsafe_r
 Lean generated the runtime implementation CapillaryLp.DiskSpace.Regular._unsafe_rec.
 Lean generated the runtime implementation CapillaryLp.DiskSpace.HolderModel.build._unsafe_rec.
 Lean generated the runtime implementation CapillaryLp.DiskSpace.UniformRegular._unsafe_rec.
-Checked 8216 declarations, including 6761 theorems, in 636 modules.
+Checked 8376 declarations, including 6888 theorems, in 647 modules.
 Axioms used by the library: [Quot.sound, Classical.choice, propext]
 Traced 39 proofs.
 All four formulations use the reflection, trace, strict convexity, LLN17 and Alexandrov–Fenchel arguments.
 Both degree arguments start from existence at q = 1.
 The LLN17 continuation uses the proved uniform isomorphism and is independent of the affine degree argument.
+Checked CapillaryLp.section_6_estimates through CapillaryLp.DataPath.lemma_4_1 in the proof of Theorem 1.1.
+Checked CapillaryLp.WeakSupport.solves through CapillaryLp.theorem_5_1 in the proof of Theorem 1.1.
+Checked CapillaryLp.DiskSpace.FamilySystem.initial_iso through CapillaryLp.DiskSpace.lemma_6_1 in the proof of Theorem 1.1.
 'CapillaryLp.theorem_1_1' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CapillaryLp.theorem_1_1_by_lln17' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CapillaryLp.DiskSpace.section_6_lln' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -40,17 +43,20 @@ The LLN17 continuation uses the proved uniform isomorphism and is independent of
 'CapillaryLp.Steiner.corollary_3_9' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CapillaryLp.Steiner.lemma_3_10' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CapillaryLp.Wide.theorem_3_11' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CapillaryLp.DataPath.lemma_4_1' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CapillaryLp.Wide.lemma_4_1' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CapillaryLp.Wide.proposition_4_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CapillaryLp.theorem_5_1' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CapillaryLp.Wide.theorem_5_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CapillaryLp.DiskSpace.RobinPair.full_fredholm' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CapillaryLp.DiskSpace.lemma_6_1' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CapillaryLp.DiskSpace.lemma_6_1_frechet' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CapillaryLp.DiskSpace.section_6_fourth' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CapillaryLp.Wide.prescribed_unique_af' depends on axioms: [propext, Classical.choice, Quot.sound]
-Verified 157 declaration references in formalization.yaml.
+Verified 191 declaration references in formalization.yaml.
 
 $ lake env lean --run Replay.lean
 Found 14 repeated entries with identical declarations.
-Replaying 636 modules over 102 direct external imports.
-Kernel replay passed for 8194 declarations.
+Replaying 647 modules over 103 direct external imports.
+Kernel replay passed for 8354 declarations.
 Lean omitted 8 runtime implementations.

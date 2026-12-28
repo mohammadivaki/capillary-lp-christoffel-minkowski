@@ -85,17 +85,22 @@ theorem interior (h : RankEquation R k d f u) (hx : ‖x‖ < R) : PosAt u x := 
   exact (h.leastRadius_zero_iff hm).mp (h.strong_minimum hx hz hy)
     (posAt_of_pd (h.reg.c3.c2 _ hm) hp)
 
-theorem cap (h : RankEquation R k d f u) : Cap R u where
+theorem cap_of_log (h : RankEquation R k d f u)
+    (hb : ∀ x, ‖x‖ = R →
+      -R⁻¹ ≤ fderiv ℝ (fun y => Real.log (sphericalRhs d f u y)) x (mu R x)) : Cap R u where
   reg := h.reg.c3.c2
   robin := h.convex.robin
   pos := by
     intro x hx a ha
     rcases (mem_disk.mp hx).eq_or_lt with he|hl
     · by_contra! hf
-      obtain ⟨e,hp,hn,hd⟩ := h.parallel_null he ha (le_antisymm hf (h.convex.nn x hx a))
+      obtain ⟨e,hp,hn,hd⟩ := h.parallel_null he (hb x he) ha (le_antisymm hf (h.convex.nn x hx a))
       exact h.hopf_contradiction he (fun _ hy => h.interior hy)
         (Meridian.geodesic h.radius he) hp hn hd
     · exact h.interior hl _ ha
+
+theorem cap (h : RankEquation R k d f u) : Cap R u :=
+  h.cap_of_log fun _ hx => h.log_rim hx
 
 end RankEquation
 
