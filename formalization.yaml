@@ -1,0 +1,260 @@
+paper:
+  title: "Capillary Lp-Christoffel–Minkowski problem"
+  authors:
+    - "Yingxiang Hu"
+    - "Mohammad N. Ivaki"
+  arxiv: "2512.15464v3"
+  url: "https://arxiv.org/pdf/2512.15464v3"
+  pdf_sha256: "14592700baee05aff8da3657b4cb6bea3ae2b32bfaf6d64cc6480a0b67c5c949"
+  pages: 29
+
+formalization:
+  lean_version: "leanprover/lean4:v4.37.0"
+  paperlib_rev: "7f25530861ff70bbdf0eaaf1e2710275dd63c378"
+  tauceti_rev: "8da081f38942c3b2b4930ac863f772106d6ef9d8"
+  mathlib_rev: "b19a33db3379b26e9dd8e640ee93c4f0548fca0a"
+  library: "CapillaryLp"
+  library_modules: 594
+  source_lines: 55895
+  numbered_items: 25
+  declaration_entries: 7583
+  theorem_entries: 6182
+  identical_repetitions: 12
+  runtime_implementations: 8
+  kernel_replayed: 7563
+  main_proofs_traced: 24
+  declaration_references_checked: 73
+  sorry_count: 0
+  admit_count: 0
+  custom_axioms: []
+  axioms_used: ["propext", "Classical.choice", "Quot.sound"]
+  verification_command: "lake build CapillaryLp && lake env lean Verify.lean && lake env lean --run Replay.lean"
+
+results:
+  - paper_ref: "Theorem 1.1"
+    page: 2
+    declarations:
+      - name: "CapillaryLp.theorem_1_1_by_lln17"
+        file: "CapillaryLp/LLNCap.lean"
+      - name: "CapillaryLp.theorem_1_1_on_cap"
+        file: "CapillaryLp/CapMain.lean"
+      - name: "CapillaryLp.theorem_1_1_by_degree"
+        file: "CapillaryLp/DegreeContinuation.lean"
+      - name: "CapillaryLp.theorem_1_1_surface"
+        file: "CapillaryLp/SurfaceResult.lean"
+      - name: "CapillaryLp.theorem_1_1_graph"
+        file: "CapillaryLp/GraphResult.lean"
+      - name: "CapillaryLp.theorem_1_1"
+        file: "CapillaryLp/Main.lean"
+  - paper_ref: "Definition 2.1"
+    page: 3
+    declarations:
+      - name: "CapillaryLp.CapillaryHypersurface"
+        file: "CapillaryLp/RegularCapillary.lean"
+      - name: "CapillaryLp.CapillarySurface"
+        file: "CapillaryLp/LocalSurface.lean"
+  - paper_ref: "Definition 2.2"
+    page: 4
+    declarations:
+      - name: "CapillaryLp.Wide.capSupport"
+        file: "CapillaryLp/TranslatedGauss.lean"
+      - name: "CapillaryLp.Wide.gauss_diffeomorphism"
+        file: "CapillaryLp/TranslatedGauss.lean"
+      - name: "CapillaryLp.Wide.support_max"
+        file: "CapillaryLp/TranslatedGauss.lean"
+  - paper_ref: "Definition 2.3"
+    page: 4
+    declarations:
+      - name: "CapillaryLp.determinant_polarization"
+        file: "CapillaryLp/DiscriminantUnique.lean"
+      - name: "CapillaryLp.Wide.capillaryVolume"
+        file: "CapillaryLp/WideMixed.lean"
+      - name: "CapillaryLp.Wide.definition_2_3_support"
+        file: "CapillaryLp/WideMixed.lean"
+  - paper_ref: "Theorem 2.4"
+    page: 5
+    declarations:
+      - name: "CapillaryLp.Wide.theorem_2_4"
+        file: "CapillaryLp/WideParallel.lean"
+  - paper_ref: "Remark 2.5"
+    page: 7
+    declarations:
+      - name: "CapillaryLp.Wide.theorem_2_4"
+        file: "CapillaryLp/WideParallel.lean"
+  - paper_ref: "Lemma 2.6"
+    page: 7
+    declarations:
+      - name: "CapillaryLp.Wide.lemma_2_6"
+        file: "CapillaryLp/WideSteiner.lean"
+  - paper_ref: "Definition 2.7"
+    page: 9
+    declarations:
+      - name: "CapillaryLp.definition_2_7"
+        file: "CapillaryLp/SurfaceMeasure.lean"
+      - name: "CapillaryLp.Wide.definition_2_7"
+        file: "CapillaryLp/AreaOnCap.lean"
+  - paper_ref: "Remark 2.8"
+    page: 9
+    declarations:
+      - name: "CapillaryLp.remark_2_8_surface"
+        file: "CapillaryLp/SurfaceBoundaryMeasure.lean"
+      - name: "CapillaryLp.CapillarySurface.rim_cone"
+        file: "CapillaryLp/SurfaceBoundaryMeasure.lean"
+      - name: "CapillaryLp.CapillarySurface.top_area"
+        file: "CapillaryLp/SurfaceBoundaryMeasure.lean"
+  - paper_ref: "Theorem 2.9"
+    page: 9
+    declarations:
+      - name: "CapillaryLp.theorem_2_9_surface"
+        file: "CapillaryLp/GraphTheorem.lean"
+  - paper_ref: "Lemma 3.1"
+    page: 11
+    declarations:
+      - name: "CapillaryLp.Wide.lemma_3_1"
+        file: "CapillaryLp/PrescribedHeight.lean"
+      - name: "CapillaryLp.Wide.lemma_3_1_integral"
+        file: "CapillaryLp/IntegralUpper.lean"
+  - paper_ref: "Proposition 3.2"
+    page: 12
+    declarations:
+      - name: "CapillaryLp.Wide.proposition_3_2"
+        file: "CapillaryLp/PrescribedRatio.lean"
+  - paper_ref: "Lemma 3.3"
+    page: 12
+    declarations:
+      - name: "CapillaryLp.Wide.lemma_3_3"
+        file: "CapillaryLp/PrescribedHeight.lean"
+  - paper_ref: "Theorem 3.4"
+    page: 13
+    declarations:
+      - name: "CapillaryLp.Wide.theorem_3_4_barrier"
+        file: "CapillaryLp/RotationalResult.lean"
+      - name: "CapillaryLp.Wide.theorem_3_4"
+        file: "CapillaryLp/PrescribedHeight.lean"
+  - paper_ref: "Theorem 3.5"
+    page: 14
+    declarations:
+      - name: "CapillaryLp.Steiner.theorem_3_5"
+        file: "CapillaryLp/LiftingFormula.lean"
+  - paper_ref: "Lemma 3.6"
+    page: 15
+    declarations:
+      - name: "CapillaryLp.Steiner.lemma_3_6"
+        file: "CapillaryLp/BeltFormula.lean"
+  - paper_ref: "Lemma 3.7"
+    page: 15
+    declarations:
+      - name: "CapillaryLp.Steiner.lemma_3_7"
+        file: "CapillaryLp/SubspaceSupport.lean"
+  - paper_ref: "Lemma 3.8"
+    page: 16
+    declarations:
+      - name: "CapillaryLp.Steiner.lemma_3_8"
+        file: "CapillaryLp/SphericalMeasure.lean"
+  - paper_ref: "Corollary 3.9"
+    page: 16
+    declarations:
+      - name: "CapillaryLp.Steiner.corollary_3_9"
+        file: "CapillaryLp/SubspaceSupport.lean"
+  - paper_ref: "Lemma 3.10"
+    page: 16
+    declarations:
+      - name: "CapillaryLp.Steiner.lemma_3_10"
+        file: "CapillaryLp/BeltSupport.lean"
+  - paper_ref: "Theorem 3.11"
+    page: 17
+    declarations:
+      - name: "CapillaryLp.Wide.theorem_3_11_reflection"
+        file: "CapillaryLp/ReflectedHeight.lean"
+      - name: "CapillaryLp.Wide.theorem_3_11"
+        file: "CapillaryLp/PrescribedHeight.lean"
+  - paper_ref: "Lemma 4.1"
+    page: 19
+    declarations:
+      - name: "CapillaryLp.Wide.lemma_4_1"
+        file: "CapillaryLp/PrescribedRegularity.lean"
+  - paper_ref: "Proposition 4.2"
+    page: 21
+    declarations:
+      - name: "CapillaryLp.Wide.proposition_4_2"
+        file: "CapillaryLp/PrescribedRegularity.lean"
+  - paper_ref: "Theorem 5.1"
+    page: 21
+    declarations:
+      - name: "CapillaryLp.Wide.theorem_5_1"
+        file: "CapillaryLp/CapFullRank.lean"
+  - paper_ref: "Lemma 6.1"
+    page: 25
+    declarations:
+      - name: "CapillaryLp.DiskSpace.lemma_6_1_start"
+        file: "CapillaryLp/FrechetResult.lean"
+      - name: "CapillaryLp.DiskSpace.lemma_6_1_frechet"
+        file: "CapillaryLp/FrechetResult.lean"
+  - paper_ref: "Section 6"
+    page: 23
+    degree_page: 24
+    degree_source: "Li, Liu and Nguyen (2017), Section 3, (3.1), (3.2), (3.8) and Theorem 2 for the capillary coefficients"
+    degree_url: "https://doi.org/10.1007/s11784-016-0382-0"
+    declarations:
+      - name: "CapillaryLp.DiskSpace.section_6_lln"
+        file: "CapillaryLp/LLNCap.lean"
+      - name: "CapillaryLp.DiskSpace.LLN.continuation_from_one"
+        file: "CapillaryLp/LLNCap.lean"
+      - name: "CapillaryLp.DiskSpace.LLN.SectionSix"
+        file: "CapillaryLp/LLNSectionSix.lean"
+      - name: "CapillaryLp.DiskSpace.LLN.J"
+        file: "CapillaryLp/LLNFormula.lean"
+      - name: "CapillaryLp.DiskSpace.LLN.P"
+        file: "CapillaryLp/LLNFormula.lean"
+      - name: "CapillaryLp.DiskSpace.LLN.auxiliary_iso"
+        file: "CapillaryLp/LLNSectionSix.lean"
+      - name: "CapillaryLp.DiskSpace.LLN.A_derivative"
+        file: "CapillaryLp/LLNPrincipal.lean"
+      - name: "CapillaryLp.DiskSpace.LLN.stereoTrace_robin"
+        file: "CapillaryLp/LLNPull.lean"
+      - name: "CapillaryLp.DiskSpace.LLN.J_reflect"
+        file: "CapillaryLp/LLNFormulaParity.lean"
+      - name: "CapillaryLp.DiskSpace.LLN.P_reflect"
+        file: "CapillaryLp/LLNFormulaParity.lean"
+      - name: "CapillaryLp.DiskSpace.LLN.uniform_iso"
+        file: "CapillaryLp/LLNUniform.lean"
+      - name: "CapillaryLp.DiskSpace.LLN.common_shift"
+        file: "CapillaryLp/LLNUniform.lean"
+      - name: "CapillaryLp.DiskSpace.LLN.eventual_injective"
+        file: "CapillaryLp/LLNKernel.lean"
+      - name: "CapillaryLp.DiskSpace.LLN.fourth_of_injective"
+        file: "CapillaryLp/LLNFourthIso.lean"
+      - name: "CapillaryLp.LLN.K"
+        file: "CapillaryLp/LLNReduction.lean"
+      - name: "CapillaryLp.LLN.Φ"
+        file: "CapillaryLp/LLNReduction.lean"
+      - name: "CapillaryLp.LLN.degree"
+        file: "CapillaryLp/LLNReduction.lean"
+      - name: "CapillaryLp.LLN.K_continuousOn"
+        file: "CapillaryLp/LLNReduction.lean"
+      - name: "CapillaryLp.DiskSpace.LLN.K_compact"
+        file: "CapillaryLp/LLNCompact.lean"
+      - name: "CapillaryLp.LLN.derivative_formula"
+        file: "CapillaryLp/LLNReduction.lean"
+      - name: "CapillaryLp.LLN.linear_sign"
+        file: "CapillaryLp/LLNSign.lean"
+      - name: "CapillaryLp.LLN.Homotopy.initial_index"
+        file: "CapillaryLp/LLNDegree.lean"
+      - name: "CapillaryLp.LLN.Homotopy.invariant"
+        file: "CapillaryLp/LLNIndex.lean"
+      - name: "CapillaryLp.LLN.Homotopy.exists_zero"
+        file: "CapillaryLp/LLNIndex.lean"
+      - name: "CapillaryLp.LLN.Computation"
+        file: "CapillaryLp/LLNComputation.lean"
+      - name: "CapillaryLp.DiskSpace.LLN.degree_of_initial"
+        file: "CapillaryLp/LLNSectionSix.lean"
+      - name: "CapillaryLp.DiskSpace.section_6_degree"
+        file: "CapillaryLp/DegreeContinuation.lean"
+      - name: "CapillaryLp.DiskSpace.Frozen.continuation"
+        file: "CapillaryLp/DegreeContinuation.lean"
+      - name: "CapillaryLp.DiskSpace.section_6_fourth"
+        file: "CapillaryLp/PowerEquation.lean"
+      - name: "CapillaryLp.Wide.prescribed_unique_af"
+        file: "CapillaryLp/AFUnique.lean"
+      - name: "CapillaryLp.Wide.prescribed_unique"
+        file: "CapillaryLp/IntegralUnique.lean"

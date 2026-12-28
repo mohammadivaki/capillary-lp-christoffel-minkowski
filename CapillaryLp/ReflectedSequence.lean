@@ -1,0 +1,87 @@
+import CapillaryLp.AreaObstruction
+import CapillaryLp.ReflectedArea
+import CapillaryLp.Touch
+
+/-! # The cap bounds and compactness argument for even solutions -/
+noncomputable section
+
+open Set Metric Filter Topology
+open scoped RealInnerProductSpace ContDiff
+
+namespace CapillaryLp
+
+variable {n : ℕ} {R : ℝ} {u v : E n → ℝ} {x y : E n}
+
+variable {S T Ω : Set (E n)} {F G : E n → E n} {f g : E n → ℝ} {θ : ℝ} {k : ℕ}
+
+open MeasureTheory Steiner
+open scoped Pointwise
+
+namespace Double
+
+variable {K : Solid (n+1)} {z w₀ : Space n} {q : E (n+1)} {a b c M p : ℝ}
+
+open scoped ENNReal
+variable {W : Set (E (n+1))} {φ : E n → ℝ} {Q l H : ℝ}
+
+variable {U Φ : ℕ → E n → ℝ} {P : ℕ → ℝ}
+
+theorem controls (hn : 0 < n) (hθ : Acute θ) (hk : k ≤ n) (hl : 0 < l)
+    (hu : ∀ i, Solves (Real.tan θ) k (P i) (Φ i) (U i))
+    (hφ : ∀ i, Between (Real.tan θ) l H (Φ i)) (hp : ∀ i, P i ∈ Icc 1 p)
+    (hm : 1 ≤ M) (hb : ∀ i, ∀ x ∈ disk n (Real.tan θ), support (U i) x ≤ M) :
+    CapBounds (sequence (Real.tan θ) U) k (vertical n) θ := by
+  have ht (i : ℕ) := reflected_patch hn hθ.tan_pos (hu i).cap
+  constructor
+  · exact ⟨_,bound_finite n k H p (zero_lt_one.trans_le hm),fun i W hs hw =>
+      area_upper hk (hu i) (ht i) (hφ i) (hp i) hm (hb i) (hs.trans (cap_inclusion n hθ)) hw⟩
+  · intro c hc
+    exact ⟨_,bound_pos hk hl (min c 1) p,fun i W hs hw hh =>
+      area_lower hk (hu i) (ht i) (hφ i) (hp i) hc hh (hs.trans (cap_inclusion n hθ)) hw⟩
+
+theorem limit_contradiction (hθ : Acute θ) (hk : 1 ≤ k) (hkn : k ≤ n) (hp : p < k+1)
+    (hl : 0 < l) (hH : 0 < H)
+    (hu : ∀ i, Solves (Real.tan θ) k (P i) (Φ i) (U i))
+    (he : ∀ i, EvenOn (Real.tan θ) (U i))
+    (hφ : ∀ i, Between (Real.tan θ) l H (Φ i)) (hP : ∀ i, P i ∈ Icc 1 p)
+    (ht : Tendsto (fun i => U i 0) atTop (𝓝 0)) :
+    False := by
+  have hn : 0 < n := by omega
+  obtain ⟨_,M,_,_,hm,hb⟩ := uniform_maximum hn hθ.tan_pos hkn hp hl hH
+  have hmax (i : ℕ) := (hb _ _ _ (hu i) (hφ i) (hP i).1 (hP i).2).2
+  obtain ⟨K,ψ,hψ,hA⟩ := selection hn hθ.tan_pos (zero_le_one.trans hm)
+    (fun i => (hu i).cap) hmax
+  have hu' (i : ℕ) := (hu (ψ i)).cap
+  have hsym (i : ℕ) := reflected_symmetric hn hθ.tan_pos (hu' i) (he (ψ i))
+  have hwt := controls hn hθ hkn hl (fun i => hu (ψ i)) (fun i => hφ (ψ i)) (fun i => hP (ψ i))
+    hm (fun i x hx => (div_le_self ((hu (ψ i)).pos _ hx).le (one_le_w _)).trans (hmax _ _ hx))
+  let L := Submodule.span ℝ (K : Set (E (n+1)))
+  have hz : vertical n ∈ Lᗮ := horizontal hn hθ.tan_pos hu' hA (ht.comp hψ.tendsto_atTop)
+  let z : Lᗮ := ⟨vertical n,hz⟩
+  have hs : 0 < (n.choose k:ℝ) := by exact_mod_cast Nat.choose_pos hkn
+  have hc : 0 < 1 - Real.cos θ := sub_pos.mpr (cos_lt_one hθ)
+  have hl' := lt_min hl zero_lt_one
+  have hm' : L ≠ ⊥ := span_ne_bot hn hθ.tan_pos hu' hA (a:=(min l 1 / (n.choose k:ℝ)) ^
+    (1 / (k+1-p:ℝ)) * (1 - Real.cos θ) ^ ((k:ℝ) / (k+1-p:ℝ))) (by positivity)
+    (fun i => lemma_3_3 hθ hkn hp hl' (min_le_right _ _) (hP _).2 (hu (ψ i))
+      (fun x hx => (min_le_left _ _).trans (hφ _ x hx).1))
+  have hm'' : 0 < Module.finrank ℝ L := Submodule.one_le_finrank_iff.mpr hm'
+  exact no_horizontal_limit (z:=z) hwt hA hsym hk hθ rfl (vertical_unit n) hm''
+
+theorem positive_height (hθ : Acute θ) (hk : 1 ≤ k) (hkn : k ≤ n) (hp : p < k+1)
+    (hl : 0 < l) (hH : 0 < H) :
+    ∃ δ > 0, ∀ (u φ : E n → ℝ) (Q : ℝ), Solves (Real.tan θ) k Q φ u →
+      EvenOn (Real.tan θ) u → Between (Real.tan θ) l H φ → Q ∈ Icc 1 p → δ ≤ u 0 := by
+  by_contra! h
+  have hh (i : ℕ) := h (1/((i:ℝ)+1)) (by positivity)
+  choose U Φ P hu he hφ hP h0 using hh
+  have hh' : Tendsto (fun i => U i 0) atTop (𝓝 0) := squeeze_zero
+    (fun i => ((hu i).pos _ (zero_mem_disk n hθ.tan_pos.le)).le)
+    (fun i => (h0 i).le) tendsto_one_div_add_atTop_nhds_zero_nat
+  exact limit_contradiction hθ hk hkn hp hl hH hu he hφ hP hh'
+
+
+end Double
+
+end CapillaryLp
+
