@@ -72,24 +72,45 @@ theorem parallel_derivative (h : RankEquation R k d f u) (hx : ‖x‖ = R)
   filter_upwards [hv.continuousAt.eventually (hc.eventually (by simp))] with t ht
   exact tau_support (cd3_to2 ht) _ _
 
+/-- At a zero principal radius the covariant derivative equals the derivative
+of the corresponding component in a parallel frame. -/
+theorem conormal_null (h : RankEquation R k d f u) (hx : ‖x‖ = R)
+    (he : D2 u x a a = 0) :
+    tauDerivative (support u) x (mu R x) a = w x / R * D3 u x x a a := by
+  have hm := mem_disk.mpr hx.le
+  have ha := null_act (h.psd hm) (a := a) (by rwa [form_Hess (h.reg.c3.c2 _ hm)])
+  have hz : D2 u x a x = 0 := by
+    rw [← form_Hess (h.reg.c3.c2 _ hm),← inner_act,ha,inner_zero_left]
+  rw [h.conormal_tensor hx hz,he,mul_zero,add_zero]
+
+theorem parallel_conormal (h : RankEquation R k d f u) (hx : ‖x‖ = R)
+    (hg : InwardGeodesic R x γ v) (hp : UnitParallel γ v e) (he : D2 u x (e 0) (e 0) = 0) :
+    HasDerivAt (fun t => tau (support u) (γ t) (e t) (e t))
+      (-tauDerivative (support u) x (mu R x) (e 0)) 0 := by
+  rw [h.conormal_null hx he]
+  convert h.parallel_derivative hx hg hp he using 1
+  have hw := w_pos x
+  have hR := h.radius
+  simp [mu]
+  field_simp
+
 theorem hopf_contradiction (h : RankEquation R k d f u) (hx : ‖x‖ = R)
     (hi : ∀ y, ‖y‖ < R → PosAt u y) (hg : InwardGeodesic R x γ v)
     (hp : UnitParallel γ v e) (he : D2 u x (e 0) (e 0) = 0)
     (hn : 0 ≤ D3 u x x (e 0) (e 0)) : False := by
   obtain ⟨ε,hε,hl⟩ := h.hopf_geodesic hx hi hg
-  have hd := h.parallel_derivative hx hg hp he
+  have hd := h.parallel_conormal hx hg hp he
   have h₀ : tau (support u) (γ 0) (e 0) (e 0) = 0 := by
     rw [hg.start,tau_support (h.reg.c3.c2 _ (mem_disk.mpr hx.le)),he,zero_div]
-  have h₁ : ε ≤ D3 u x (-mu R x) (e 0) (e 0) / w x := by
+  have h₁ : ε ≤ -tauDerivative (support u) x (mu R x) (e 0) := by
     apply ge_of_tendsto hd.tendsto_slope_zero_right
     filter_upwards [self_mem_nhdsWithin,hl,hg.inside,hp.filter_mono nhdsWithin_le_nhds]
       with t ht ht' hγ hpt
     rw [zero_add,h₀,sub_zero,smul_eq_mul,← div_eq_inv_mul,le_div_iff₀ (show 0 < t from ht)]
     exact ht'.trans (h.leastRadius_le (mem_disk.mpr hγ.le) hpt.2)
   apply (hε.trans_le h₁).not_ge
-  simp [mu]
-  exact div_nonpos_of_nonpos_of_nonneg
-    (neg_nonpos.mpr (mul_nonneg (div_nonneg (sq_nonneg _) h.radius.le) hn)) (w_pos _).le
+  rw [h.conormal_null hx he]
+  exact neg_nonpos.mpr (mul_nonneg (div_nonneg (w_pos x).le h.radius.le) hn)
 
 end RankEquation
 

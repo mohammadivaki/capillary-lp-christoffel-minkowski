@@ -66,6 +66,48 @@ theorem WeakSupport.smooth_rep (h : WeakSupport θ k q φ s) (hθ : Acute θ)
   exact ⟨u,hu',he,fun _ _ => hu.contDiffAt,fun x hx =>
     (congrArg (· / w x) ((hh.trans hv) hx)).trans (congrFun (support_lift s) x)⟩
 
+/-- The initial problem of Section 6 has density φ raised to the power k/(p+k−1).
+Uniqueness is stated on the closed disk, independently of the extension off the disk. -/
+theorem section_6_initial_power (hk : 1 ≤ k) (hkn : k < n) (hp : 1 < p)
+    (hθ : Acute θ) (hφ : Admissible θ k p φ) :
+    ∃ v, ContDiff ℝ ∞ v ∧ EvenOn (Real.tan θ) v ∧
+      Solves (Real.tan θ) k 1 (fun x => φ x ^ ((k:ℝ)/(p+k-1))) v ∧
+      ∀ u, EvenOn (Real.tan θ) u →
+        Solves (Real.tan θ) k 1 (fun x => φ x ^ ((k:ℝ)/(p+k-1))) u →
+          EqOn u v (disk n (Real.tan θ)) := by
+  have h₁ := hφ.power hk hp.le le_rfl
+  rw [funext (psi_start k p φ)] at h₁
+  have hk' : (1:ℝ) < k+1 := by
+    have : (1:ℝ) ≤ k := by exact_mod_cast hk
+    linarith
+  obtain ⟨v,hv,he,hs⟩ := existence hθ.tan_pos hk hkn le_rfl hk'
+    h₁.smooth h₁.pos h₁.even (h₁.datum hθ)
+  exact ⟨v,hv,he,hs,fun _ hu hu' => hu'.unique_one hs hθ.tan_pos hk hkn hu he⟩
+
+theorem psi_power_bounds (hk : 1 ≤ k) (hp : 1 < p) (hθ : Acute θ)
+    (hφ : Admissible θ k p φ) :
+    ∃ l H : ℝ, 0 < l ∧ l < 1 ∧ 1 < H ∧ Between (Real.tan θ) l H φ ∧
+      ∀ q ∈ Icc 1 p, ∀ x ∈ disk n (Real.tan θ),
+        l ≤ l ^ ((q+k-1)/(p+k-1)) ∧ l ^ ((q+k-1)/(p+k-1)) ≤ psi k p φ q x ∧
+        psi k p φ q x ≤ H ^ ((q+k-1)/(p+k-1)) ∧ H ^ ((q+k-1)/(p+k-1)) ≤ H := by
+  obtain ⟨a,ha,ha',hlo⟩ := cont_lower hθ.tan_pos hφ.smooth.reg.cont hφ.pos
+  obtain ⟨b,hb,hhi⟩ := cont_bounded hφ.smooth.reg.cont
+  let l := a/2
+  let H := b+1
+  have hl : 0 < l := half_pos ha
+  have hl' : l < 1 := (half_lt_self ha).trans_le ha'
+  have hH : 1 < H := hb.trans_lt (lt_add_one _)
+  have hc : Between (Real.tan θ) l H φ := fun x hx =>
+    ⟨(half_lt_self ha).le.trans (hlo x hx),(hhi x hx).trans (lt_add_one _).le⟩
+  refine ⟨l,H,hl,hl',hH,hc,fun q hq x hx => ?_⟩
+  have hw := div_pos (add_k_pos hk hq.1) (add_k_pos hk hp.le)
+  have hw' : (q+k-1)/(p+k-1) ≤ 1 := (div_le_one (add_k_pos hk hp.le)).mpr
+    (by linarith [hq.2])
+  obtain ⟨hx₀,hx₁⟩ := hc x hx
+  exact ⟨(Real.rpow_one l).symm.le.trans (Real.rpow_le_rpow_of_exponent_ge hl hl'.le hw'),
+    Real.rpow_le_rpow hl.le hx₀ hw.le,Real.rpow_le_rpow (hφ.pos _ hx).le hx₁ hw.le,
+    (Real.rpow_le_rpow_of_exponent_le hH.le hw').trans (Real.rpow_one H).le⟩
+
 theorem section_6_estimates (hk : 1 ≤ k) (hkn : k < n) (hp : 1 < p) (hpk : p < k+1)
     (hθ : Acute θ) (hφ : Admissible θ k p φ) (m : ℕ) :
     ∃ (δ M : ℝ) (B : ℝ≥0), 0 < δ ∧ 1 < M ∧ 0 < B ∧ ∀ q ∈ Icc 1 p, ∀ s,
@@ -74,8 +116,8 @@ theorem section_6_estimates (hk : 1 ≤ k) (hkn : k < n) (hp : 1 < p) (hpk : p <
       ContDiffOn ℝ ∞ s (disk n (Real.tan θ)) ∧
       ∀ α : ℝ≥0, α ≤ 1 → DerivativeBounds (Real.tan θ) α B m s := by
   have h := psi_path hφ.smooth hφ.pos k p
-  obtain ⟨l,H,hl,hH,hb⟩ := h.bounds
-  obtain ⟨δ,M,hδ,hM,h₀⟩ := Wide.theorem_3_11_reflection hθ hk hkn.le hpk hl hH
+  obtain ⟨l,H,hl,_,hH,_,hb⟩ := psi_power_bounds hk hp hθ hφ
+  obtain ⟨δ,M,hδ,hM,h₀⟩ := Wide.theorem_3_11_reflection hθ hk hkn.le hpk hl (zero_lt_one.trans hH)
   obtain ⟨B,hB,h₁⟩ := h.every hθ.tan_pos hk hkn hpk m
   refine ⟨δ*Real.cos θ,M,B,mul_pos hδ hθ.cos_pos,hM,hB,fun q hq s hs => ?_⟩
   have ha := hφ.power hk hp.le hq.1
@@ -89,7 +131,8 @@ theorem section_6_estimates (hk : 1 ≤ k) (hkn : k < n) (hp : 1 < p) (hpk : p <
     obtain ⟨x,hx,rfl⟩ := (Wide.zeta_bijective n hθ).surjOn hy
     change l ≤ Wide.pull θ Ψ x ∧ Wide.pull θ Ψ x ≤ H
     rw [← hc hx]
-    exact hb q hq x hx
+    obtain ⟨h₀,h₁,h₂,h₃⟩ := hb q hq x hx
+    exact ⟨h₀.trans h₁,h₂.trans h₃⟩
   have hn : 0 < n := by omega
   have hΓ := (Wide.onCap_iff hθ hc).mpr (hu.surface_solution hθ hn hkn.le hd he)
   obtain ⟨K,ν,hν⟩ := hΓ.prescribed hθ hn hkn.le

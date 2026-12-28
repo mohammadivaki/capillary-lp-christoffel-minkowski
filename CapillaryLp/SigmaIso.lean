@@ -48,6 +48,8 @@ theorem kernel (h : Background R k u) (hR : 0 < R)
 /-- Shift the interior linearization by a positive multiple of σₖ/u
 on the even subspace with homogeneous Robin data. -/
 theorem initial_fredholm (h : Background R k u) (hr : RangeCondition R α)
+    [CompleteSpace X] [CompleteSpace Y]
+    (I : Solution n R α ≃L[ℝ] X) (J : Target n R α ≃L[ℝ] Y)
     {U W : Solution n R α} (hu : Strict U) (hw : Strict W)
     (hU : EqOn (lift U) u (disk n R)) (hW : EqOn (lift W) (model R) (disk n R)) :
     (derivative k ((0,W),U)).IsInvertible := by
@@ -64,7 +66,27 @@ theorem initial_fredholm (h : Background R k u) (hr : RangeCondition R α)
   have hb : B.IsInvertible := ContinuousLinearMap.isInvertible_iff_bijective.mpr
     (A.bijective.comp (derivative_bijective hr.pos hr.low hr.high h.low h.high hi))
   have hi₀ : RegularInput k ((0,W),U) := ⟨hu,hw,le_rfl,hk⟩
-  refine CapillaryLp.LLN.compact_perturbation hb ?_ (hi₀.inj hr.pos h.low h.high)
+  let D := derivative k ((0,W),U)
+  let C (L : Solution n R α →L[ℝ] Target n R α) :=
+    J.toContinuousLinearMap ∘L L ∘L I.symm.toContinuousLinearMap
+  have hb' : (C B).IsInvertible := ContinuousLinearMap.isInvertible_iff_bijective.mpr
+    (J.bijective.comp ((ContinuousLinearMap.isInvertible_iff_bijective.mp hb).comp I.symm.bijective))
+  have hi' : Function.Injective (C D) :=
+    J.injective.comp ((hi₀.inj hr.pos h.low h.high).comp I.symm.injective)
+  suffices hc : IsCompactOperator (B - D) by
+    have hc' : IsCompactOperator (C B - C D) := by
+      have he : C B - C D = C (B - D) := by
+        ext v
+        simp [C]
+      rw [he]
+      exact (hc.comp_clm I.symm.toContinuousLinearMap).clm_comp J.toContinuousLinearMap
+    have hh := CapillaryLp.LLN.compact_perturbation hb' hc' hi'
+    have hbj := J.symm.bijective.comp
+      ((ContinuousLinearMap.isInvertible_iff_bijective.mp hh).comp I.bijective)
+    refine ContinuousLinearMap.isInvertible_iff_bijective.mpr ?_
+    have he : J.symm ∘ (C D) ∘ I = ⇑D := by ext; simp [C]
+    rwa [he] at hbj
+  unfold D
   let f (x : E n) := -d * (md k (Hess u x) (Hess w x) / u x)
   have hf : Smooth R f := by
     have hs : Smooth R (w (n:=n)) := fun _ _ => w_smooth.contDiffAt
@@ -84,7 +106,9 @@ theorem initial_fredholm (h : Background R k u) (hr : RangeCondition R α)
   ring
 
 
-theorem solve (h : Background R k u) (hr : RangeCondition R α)
+theorem solve_in_chart (h : Background R k u) (hr : RangeCondition R α)
+    [CompleteSpace X] [CompleteSpace Y]
+    (I : Solution n R α ≃L[ℝ] X) (J : Target n R α ≃L[ℝ] Y)
     (f : E n → ℝ) (hf : Regular R α 0 f) (he : EvenOn R f) :
     ∃ v, C2 R v ∧ Regular R α 2 v ∧ EvenOn R v ∧ Robin R v ∧
       EqOn (linearOp (sigmaOperator k u) v) f (disk n R) := by
@@ -102,7 +126,7 @@ theorem solve (h : Background R k u) (hr : RangeCondition R α)
       (fun x _ => (sigmaFactor_pos h.high.le x).ne')
   have he' : EvenOn R g := fun x hx => by simp [g,he _ hx,sigmaFactor]
   obtain ⟨K,hK⟩ := hg.holds
-  have hi := h.initial_fredholm hr hu hw hU hW
+  have hi := h.initial_fredholm hr I J hu hw hU hW
   obtain ⟨v,hv⟩ := (ContinuousLinearMap.isInvertible_iff_bijective.mp hi).2
     (datum α (hg.cont hr.low) hK he')
   refine ⟨lift v,lift_c2 hr.pos _,Regular.of_hess (m:=0) hr.high.le (lift_c2 hr.pos _)
@@ -117,8 +141,14 @@ theorem solve (h : Background R k u) (hr : RangeCondition R α)
   rw [linearOp,sigmaOperator_apply h.high.le,hh]
   exact mul_div_cancel₀ _ (sigmaFactor_pos h.high.le _).ne'
 
+theorem hom_second_in_chart (h : Background R k u) (hr : RangeCondition R α)
+    [CompleteSpace X] [CompleteSpace Y]
+    (I : Solution n R α ≃L[ℝ] X) (J : Target n R α ≃L[ℝ] Y) :
+    HomogeneousIso R α 0 (sigmaOperator k u) := ⟨h.kernel hr.pos,h.solve_in_chart hr I J⟩
+
 theorem hom_second (h : Background R k u) (hr : RangeCondition R α) :
-    HomogeneousIso R α 0 (sigmaOperator k u) := ⟨h.kernel hr.pos,h.solve hr⟩
+    HomogeneousIso R α 0 (sigmaOperator k u) :=
+  h.hom_second_in_chart hr (ContinuousLinearEquiv.refl ℝ _) (ContinuousLinearEquiv.refl ℝ _)
 
 end Background
 

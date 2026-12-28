@@ -1,4 +1,4 @@
-import CapillaryLp.PrescribedCap
+import CapillaryLp.RotationalResult
 
 /-! # The estimates on the support and height in Section 3 -/
 noncomputable section
@@ -41,16 +41,16 @@ variable {a₁ b₁ c₁ : E n} {U : Fin n → E (n+1) → ℝ}
 variable {l H Q : ℝ}
 
 
-theorem lemma_3_1 (hn : 0 < n) (hθ : Acute θ) (hk : k ≤ n) (hp : p < k+1)
-    (hl : 0 < l) (hH : 0 < H) :
+theorem lemma_3_1 (_hn : 0 < n) (hθ : Acute θ) (hk : k ≤ n) (hp : p < k+1)
+    (hl : 0 < l) (_hH : 0 < H) :
     ∃ M : ℝ, 1 < M ∧ ∀ (Γ : Set (E (n+1))) K ν Φ Q,
       PrescribedCap θ k Q Φ Γ K ν → BoundedOnCap θ l H Φ → Q ∈ Icc 1 p →
       ∀ q ∈ unitCap n θ, capSupport θ Γ ν q ≤ M := by
-  obtain ⟨M,hm,hb⟩ := lemma_3_1_surface hn hθ hk hp hl hH
-  refine ⟨M,hm,fun Γ K ν Φ Q h hΦ hQ q hq => ?_⟩
-  obtain ⟨_,_,_,_,_,ha,hs⟩ := h.chart hn hθ hk
-  obtain ⟨x,hx,rfl⟩ := (zeta_bijective n hθ).surjOn hq
-  exact (ha.value hx).symm.le.trans (hb _ _ _ _ hs (hΦ.pull hθ) hQ.1 hQ.2 x hx)
+  by_cases hk' : 1 ≤ k
+  · exact lemma_3_1_integral hθ hk' hk hp hl H
+  have hz : k = 0 := by omega
+  rw [hz,Nat.cast_zero] at hp
+  exact ⟨2,by norm_num,fun _ _ _ _ _ _ _ hq => False.elim (by linarith [hq.1,hq.2])⟩
 
 theorem lemma_3_3 (hn : 0 < n) (hθ : Acute θ) (hk : k ≤ n) (hp : p < k+1)
     (hl : 0 < l) (hl' : l ≤ 1) (hQ : Q ≤ p) (h : PrescribedCap θ k Q Φ Γ K ν)
@@ -66,10 +66,6 @@ theorem lemma_3_3 (hn : 0 < n) (hθ : Acute θ) (hk : k ≤ n) (hp : p < k+1)
   refine ⟨_,⟨mem_image_of_mem _ hq,?_⟩,he.trans ((ha.value hx).le.trans (hmax (hm hx)))⟩
   rintro _ ⟨y,hy,rfl⟩
   exact hmax hy
-
-def HeightBounds (θ δ M : ℝ) (Γ : Set (E (n+1))) (ν : E (n+1) → E (n+1)) :=
-  ∃ h, IsGreatest ((fun q => ⟪q,vertical n⟫) '' Γ) h ∧ δ ≤ h ∧
-    BoundedOnCap θ (δ * Real.cos θ) M (capSupport θ Γ ν)
 
 theorem theorem_3_11 (hθ : Acute θ) (hk : 1 ≤ k) (hkn : k ≤ n) (hp : p < k+1)
     (hl : 0 < l) (hH : 0 < H) :
@@ -91,8 +87,10 @@ theorem theorem_3_4 (hθ : Acute θ) (hk : 1 ≤ k) (hkn : k ≤ n) (hp : p < k+
     ∃ δ M : ℝ, 0 < δ ∧ 1 < M ∧ ∀ (Γ : Set (E (n+1))) K ν Φ Q,
       PrescribedCap θ k Q Φ Γ K ν → RotationalSurface Γ → BoundedOnCap θ l H Φ →
       Q ∈ Icc 1 p → HeightBounds θ δ M Γ ν := by
-  obtain ⟨δ,M,hδ,hM,hb⟩ := theorem_3_11 hθ hk hkn hp hl hH
-  exact ⟨δ,M,hδ,hM,fun Γ K ν Φ Q h he => hb Γ K ν Φ Q h he.even⟩
+  obtain ⟨M,hM,hδ,hb⟩ := theorem_3_4_barrier hθ hk hkn hp (lt_min hl zero_lt_one)
+    (min_le_right _ _) hH
+  refine ⟨_,M,hδ,hM,fun Γ K ν Φ Q h he hΦ hQ => hb Γ K ν Φ Q h he ?_ hQ⟩
+  exact fun q hq => ⟨(min_le_left _ _).trans (hΦ q hq).1,(hΦ q hq).2⟩
 
 
 end Wide

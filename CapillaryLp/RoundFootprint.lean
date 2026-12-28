@@ -1,5 +1,6 @@
-import CapillaryLp.GeometricHeight
+import CapillaryLp.GeometricEquation
 import CapillaryLp.GraphDuality
+import CapillaryLp.Cone
 
 /-! # The common inner and outer radius of a rotational cap -/
 noncomputable section
@@ -14,6 +15,23 @@ variable {n : ℕ} {R : ℝ} {u v : E n → ℝ} {x y : E n}
 variable {S T Ω : Set (E n)} {F G : E n → E n} {f g : E n → ℝ} {θ : ℝ} {k : ℕ}
 
 open MeasureTheory
+
+variable {Γ : Set (E (n+1))}
+
+/-- A surface invariant under rotation around the vertical axis. -/
+def RotationalSurface (Γ : Set (E (n+1))) : Prop :=
+  ∀ q ∈ Γ, ∀ z, ‖z‖ = ‖q‖ → ⟪z,vertical n⟫ = ⟪q,vertical n⟫ → z ∈ Γ
+
+theorem RotationalSurface.even (h : RotationalSurface Γ) : EvenSurface Γ := by
+  intro q hq
+  obtain ⟨z,rfl⟩ := (ambient n).surjective q
+  refine h _ hq _ ?_ ?_
+  · apply (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
+    rw [reflection_ambient,ambient_norm_sq,ambient_norm_sq]
+    simp [reflection]
+  · rw [reflection_ambient,vertical_component,vertical_component]
+    rfl
+
 namespace Rotation
 
 variable {a b c t r p Q H l M : ℝ} {φ : E n → ℝ}
@@ -47,38 +65,42 @@ theorem grad_pole (hu : Cap R u) (hR : 0 < R) (he : EvenOn R u) : gradient u 0 =
   have hm : IsMinOn u (disk n R) 0 := fun _ hx => hu.pole_min he hx
   rw [gradient,(hm.isLocalMin (closedBall_mem_nhds _ hR)).fderiv_eq_zero,map_zero]
 
-theorem height_le_radius (hn : 0 < n) (hR : 0 < R) (hu : Cap R u)
-    (he : EvenOn R u) (hf : footprint R u = disk n r) : u 0 ≤ R*r := by
+theorem height_le_radius (hn : 0 < n) (hθ : Acute θ) (hu : Cap (Real.tan θ) u)
+    (hs : Smooth (Real.tan θ) u) (he : EvenOn (Real.tan θ) u)
+    (hf : footprint (Real.tan θ) u = disk n r) : u 0 ≤ Real.tan θ*r := by
   let _ : NeZero n := ⟨hn.ne'⟩
-  obtain ⟨y,hy⟩ := (NormedSpace.sphere_nonempty (x:=(0:E n))).mpr hR.le
-  have hd := sphere_subset_closedBall hy
-  have h := hu.pole_min he hd
-  have hg : gradient u y ∈ disk n r := hf ▸ (show gradient u y ∈ footprint R u from
-    mem_image_of_mem _ hd)
-  have hy' := mem_sphere_zero_iff_norm.mp hy
-  rw [← hu.robin _ hy',← inner_gradient_left] at h
-  exact h.trans ((real_inner_le_norm _ _).trans (by
-    rw [hy',mul_comm R]
-    exact mul_le_mul_of_nonneg_right (mem_disk.mp hg) hR.le))
+  have ht := hθ.tan_pos
+  obtain ⟨G,hG⟩ := (hu.potential hs).inverse
+  have hg := hu.graph_dual hn hθ hs hG
+  have hz := zero_mem_disk n ht.le
+  have hd := ((theorem_2_9 hg.graph hθ hn).1 _ (mem_image_of_mem (gradient u) hz)).2
+  rw [hG.legendre_value hz,height_zero,abs_neg,grad_pole hu ht he] at hd
+  obtain ⟨y,hy⟩ := (NormedSpace.sphere_nonempty (x:=(0:E n))).mpr ht.le
+  have hy' := sphere_subset_closedBall hy
+  have hb := (hu.grad_boundary hs ht hy').mpr (mem_sphere_zero_iff_norm.mp hy)
+  have hr : gradient u y ∈ disk n r := hf ▸
+    (show gradient u y ∈ footprint (Real.tan θ) u from mem_image_of_mem _ hy')
+  have hi := infDist_le_dist_of_mem (x:=(0:E n)) hb
+  rw [dist_zero_left] at hi
+  rw [mul_comm]
+  exact (le_abs_self _).trans (hd.trans (mul_le_mul_of_nonneg_right
+    (hi.trans (mem_disk.mp hr)) ht.le))
 
-theorem support_le_radius (hn : 0 < n) (hR : 0 < R) (hu : Cap R u)
-    (he : EvenOn R u) (hf : footprint R u = disk n r) (hx : x ∈ disk n R) :
-    support u x ≤ (1+R)*r := by
+theorem support_le_radius (hn : 0 < n) (hu : Cap R u)
+    (hf : footprint R u = disk n r) (hx : x ∈ disk n R) :
+    support u x ≤ r + u 0 := by
   have hg : gradient u x ∈ disk n r := hf ▸ (show gradient u x ∈ footprint R u from
     mem_image_of_mem _ hx)
   have hp := hu.height_nn hn hx
-  have hr := height_le_radius hn hR hu he hf
   have ha := hu.height_le hx
   have ht := real_inner_le_norm (gradient u x) x
   have hb : ‖x‖ ≤ w x := le_of_sq_le_sq (by rw [w_sq]; linarith) (w_pos x).le
+  have hh := mul_le_mul_of_nonneg_left (one_le_w x) (hp.trans ha)
   rw [support,div_le_iff₀ (w_pos x)]
-  rw [height,← inner_gradient_left] at hp ha
+  rw [height,← inner_gradient_left] at ha
   have hl := mul_le_mul (mem_disk.mp hg) hb (norm_nonneg _) ((norm_nonneg _).trans (mem_disk.mp hg))
-  nlinarith only [ha,ht,hl,hr,mul_le_mul_of_nonneg_left (one_le_w x) ((hu.height_nn hn hx).trans
-    ((hu.height_le hx).trans hr))]
-
+  nlinarith only [ha,ht,hl,hh]
 
 end Rotation
 
 end CapillaryLp
-

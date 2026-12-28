@@ -1,5 +1,5 @@
 $ lake build CapillaryLp
-Build completed successfully (15397 jobs).
+Build completed successfully (15437 jobs).
 
 $ lake env lean Verify.lean
 Lean generated the runtime implementation CapillaryLp.DiskSpace.Mixed._unsafe_rec.
@@ -10,9 +10,9 @@ Lean generated the runtime implementation CapillaryLp.DiskSpace.orders._unsafe_r
 Lean generated the runtime implementation CapillaryLp.DiskSpace.Regular._unsafe_rec.
 Lean generated the runtime implementation CapillaryLp.DiskSpace.HolderModel.build._unsafe_rec.
 Lean generated the runtime implementation CapillaryLp.DiskSpace.UniformRegular._unsafe_rec.
-Checked 7884 declarations, including 6464 theorems, in 616 modules.
+Checked 8216 declarations, including 6761 theorems, in 636 modules.
 Axioms used by the library: [Quot.sound, Classical.choice, propext]
-Traced 37 proofs.
+Traced 39 proofs.
 All four formulations use the reflection, trace, strict convexity, LLN17 and Alexandrov–Fenchel arguments.
 Both degree arguments start from existence at q = 1.
 The LLN17 continuation uses the proved uniform isomorphism and is independent of the affine degree argument.
@@ -47,10 +47,10 @@ The LLN17 continuation uses the proved uniform isomorphism and is independent of
 'CapillaryLp.DiskSpace.lemma_6_1_frechet' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CapillaryLp.DiskSpace.section_6_fourth' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CapillaryLp.Wide.prescribed_unique_af' depends on axioms: [propext, Classical.choice, Quot.sound]
-Verified 106 declaration references in formalization.yaml.
+Verified 157 declaration references in formalization.yaml.
 
 $ lake env lean --run Replay.lean
-Found 12 repeated entries with identical declarations.
-Replaying 616 modules over 102 direct external imports.
-Kernel replay passed for 7864 declarations.
+Found 14 repeated entries with identical declarations.
+Replaying 636 modules over 102 direct external imports.
+Kernel replay passed for 8194 declarations.
 Lean omitted 8 runtime implementations.

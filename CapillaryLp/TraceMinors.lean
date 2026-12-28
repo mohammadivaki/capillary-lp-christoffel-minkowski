@@ -76,36 +76,4 @@ theorem minor_maclaurin (hk : 2 ≤ k) (hkn : k < n)
   simpa only [a,Fin.val_zero,Nat.sub_add_cancel (by omega : 1 ≤ k),
     show k-(k-1) = 1 by omega,pow_one] using ht
 
-theorem minor_bound (hk : 2 ≤ k) (hkn : k ≤ n)
-    (hh : H.PosDef) (hp : P.PosDef) (hy : Y.PosSemidef) (hc : 1 ≤ c) (hr : 0 ≤ r)
-    (hs : md k H P ≤ c * P.det) (h₁ : (n:ℝ) * slot 1 H P Y = P.det)
-    (he : ∀ j : ℕ, 1 ≤ j → j ≤ n →
-      j * r * slot j H P Y + ((n-j:ℕ):ℝ) * slot (n-j) P H Y = md j H P) :
-    md k H P ≤ (k * r + n * c) * slot k H P Y := by
-  have hc' : 0 ≤ c := zero_le_one.trans hc
-  have hpos := minor_pos hh hp hy h₁ he (by omega : k-1 < n)
-  rw [Nat.sub_add_cancel (by omega : 1 ≤ k)] at hpos
-  rw [add_mul]
-  by_cases h : slot 1 H P Y ≤ slot k H P Y
-  · refine hs.trans (le_add_of_nonneg_of_le (by positivity) ?_)
-    rw [← h₁,← mul_assoc,mul_comm c]
-    exact mul_le_mul_of_nonneg_left h (by positivity)
-  rw [← he k (by omega) hkn]
-  apply add_le_add_right
-  rcases hkn.eq_or_lt with rfl|hlt
-  · simp only [Nat.sub_self,Nat.cast_zero,zero_mul]
-    positivity
-  have ht := minor_maclaurin hk hlt hh hp hy h₁ he
-  have hle : slot (k+1) H P Y ≤ slot k H P Y := by
-    apply le_of_pow_le_pow_left₀ (by omega : k-1 ≠ 0) hpos.le
-    apply le_of_mul_le_mul_left _ (hpos.trans (lt_of_not_ge h))
-    refine ht.trans ?_
-    have heq : slot k H P Y ^ k = slot k H P Y * slot k H P Y ^ (k-1) := by
-      rw [← pow_succ',Nat.sub_add_cancel (by omega : 1 ≤ k)]
-    rw [heq]
-    exact mul_le_mul_of_nonneg_right (le_of_not_ge h) (by positivity)
-  rw [slot_next hlt]
-  exact mul_le_mul ((Nat.cast_le.mpr (Nat.sub_le n k)).trans (le_mul_of_one_le_right
-    (Nat.cast_nonneg _) hc)) hle (slot_nn hh.posSemidef hp.posSemidef hy _) (by positivity)
-
 end CapillaryLp.TraceEstimate

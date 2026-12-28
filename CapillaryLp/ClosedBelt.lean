@@ -59,12 +59,12 @@ theorem belt_vertical (z : Lᗮ) (ha : 0 < a) (hb : b < π/2) (hδ : δ ∈ angl
 
 theorem narrow_cap (hab : 0 < b) (hbt : b < θ) (ht : θ < π/2) :
     ∃ δ ∈ angles, cos θ < cos b * cos δ := by
-  have hc := cos_lt_cos_of_nonneg_of_le_pi hab.le (by linarith [pi_pos]) hbt
-  have he : Continuous (fun t => cos b * cos t) := continuous_const.mul continuous_cos
-  have hh : ∀ᶠ t in 𝓝[>] (0:ℝ), cos θ < cos b * cos t :=
-    (he.continuousWithinAt.tendsto.eventually (lt_mem_nhds (by simpa using hc)))
-  have hi : ∀ᶠ t in 𝓝[>] (0:ℝ), t ∈ angles := inter_mem self_mem_nhdsWithin
-    (mem_nhdsWithin_of_mem_nhds (gt_mem_nhds pi_div_two_pos))
-  exact (hi.and hh).exists
+  obtain ⟨δ,hδ,hδ'⟩ := exists_between (sub_pos.mpr hbt)
+  have he : δ ∈ angles := ⟨hδ,by linarith⟩
+  have hc := cos_lt_cos_of_nonneg_of_le_pi (add_pos hab hδ).le
+    (by linarith [pi_pos] : θ ≤ π) (by linarith : b + δ < θ)
+  refine ⟨δ,he,hc.trans_le ?_⟩
+  rw [cos_add]
+  exact sub_le_self _ (mul_pos (angles_sin ⟨hab,hbt.trans ht⟩) (angles_sin he)).le
 
 end CapillaryLp.Steiner

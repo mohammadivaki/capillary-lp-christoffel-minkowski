@@ -1,4 +1,5 @@
 import CapillaryLp.SubspaceBody
+import CapillaryLp.LocalSteiner
 
 /-! # The volume comparison in Lemma 3.7 -/
 noncomputable section
@@ -74,37 +75,48 @@ theorem tube_upper (H : ConvexBody L) (hr : 0 < r) (hr' : r ≤ 1) :
   rw [measureReal_def,tube_mass,measureReal_def,measureReal_def]
   exact he.trans_eq (by ring)
 
-theorem tube_lower (K : ConvexBody V) (hl : l < finrank ℝ V) (hr : 0 < r) :
-    (term K l).real univ / (l+1:ℝ) * r^(l+1) ≤ (tube K r).real univ := by
-  rw [pow_succ,← mul_assoc,← le_div_iff₀ hr,(expansion K).real hr]
-  exact Finset.single_le_sum (f:=fun i => (term K i).real univ / (i+1:ℝ) * r^i)
-    (fun _ _ => by positivity) (Finset.mem_range.mpr hl)
-
-theorem too_small (H : ConvexBody L) (hl : l+1 < finrank ℝ Lᗮ) : term (ambient H) l = 0 := by
-  have hrank := L.finrank_add_finrank_orthogonal
-  let C := volume.real ((H : Set L) + closedBall (0:L) 1) * volume.real (ball (0:Lᗮ) 1)
-  let d := finrank ℝ Lᗮ - (l+1)
-  have hd : d ≠ 0 := (Nat.sub_pos_of_lt hl).ne'
-  let c := (term (ambient H) l).real univ / (l+1:ℝ)
-  have hc : ∀ᶠ r in 𝓝[>] (0:ℝ), c ≤ C * r^d := by
-    filter_upwards [Ioo_mem_nhdsGT zero_lt_one] with r hr
-    apply le_of_mul_le_mul_right _ (pow_pos hr.1 (l+1))
-    rw [mul_assoc,← pow_add,show d+(l+1) = finrank ℝ Lᗮ by exact Nat.sub_add_cancel hl.le]
-    exact (tube_lower _ (by omega) hr.1).trans (tube_upper _ hr.1 hr.2.le)
-  have ht : Tendsto (fun r : ℝ => C * r^d) (𝓝[>] 0) (𝓝 0) := by
-    simpa only [Pi.pow_apply,id_eq,zero_pow hd,mul_zero] using
-      ((continuous_id.pow d).const_mul C).continuousWithinAt (x:=(0:ℝ)) (s:=Ioi 0) |>.tendsto
-  have hz := (div_le_iff₀ (by positivity : 0 < (l:ℝ)+1)).mp (ge_of_tendsto ht hc)
-  rw [zero_mul] at hz
-  exact Measure.measure_univ_eq_zero.mp ((measureReal_eq_zero_iff (measure_ne_top _ _)).mp
-    (hz.antisymm measureReal_nonneg))
+theorem local_tube_lower (K : ConvexBody V) {W : Set V} (hW : MeasurableSet W)
+    (hk : k < finrank ℝ V) (hr : 0 < r) :
+    ((finrank ℝ V : ℝ)⁻¹ * ((finrank ℝ V).choose k : ℝ) * (areaMeasure K k).real W) *
+      r^(finrank ℝ V - k) ≤ volume.real (parallelSet K r W) := by
+  rw [standard_steiner K hr hW,Finset.mul_sum]
+  have hi := Finset.single_le_sum (s:=Finset.range (finrank ℝ V))
+    (f:=fun i => (finrank ℝ V : ℝ)⁻¹ *
+      (((finrank ℝ V).choose i : ℝ) * r^(finrank ℝ V-i) * (areaMeasure K i).real W))
+    (fun _ _ => by positivity) (Finset.mem_range.mpr hk)
+  exact le_trans (le_of_eq (by ring)) hi
 
 theorem area_vanish_by_tubes (hs : (K : Set V) ⊆ L) (hk : finrank ℝ L < k) :
     areaMeasure K k = 0 := by
   by_cases hd : k < finrank ℝ V
   · obtain ⟨H,rfl⟩ := subspace_rep hs
+    ext W hW
+    rw [FunLike.coe_zero,Pi.zero_apply]
+    by_contra hn
+    have hp := ENNReal.toReal_pos hn (measure_ne_top _ _)
     have hc := L.finrank_add_finrank_orthogonal
-    rw [areaMeasure,ite_eq_left hd,too_small H (by omega),smul_zero]
+    let C := volume.real ((H : Set L) + closedBall (0:L) 1) * volume.real (ball (0:Lᗮ) 1)
+    let d := k - finrank ℝ L
+    have hd' : d ≠ 0 := (Nat.sub_pos_of_lt hk).ne'
+    let c := (finrank ℝ V : ℝ)⁻¹ * ((finrank ℝ V).choose k : ℝ) *
+      (areaMeasure (ambient H) k).real W
+    have hpos : 0 < c := by
+      have hv : 0 < finrank ℝ V := by omega
+      have hh := Nat.choose_pos hd.le
+      unfold c
+      rw [measureReal_def]
+      positivity
+    have he : ∀ᶠ r in 𝓝[>] (0:ℝ), c ≤ C * r^d := by
+      filter_upwards [Ioo_mem_nhdsGT zero_lt_one] with r hr
+      apply le_of_mul_le_mul_right _ (pow_pos hr.1 (finrank ℝ V - k))
+      rw [mul_assoc C,← pow_add,show d+(finrank ℝ V-k) = finrank ℝ Lᗮ by unfold d; omega]
+      refine (local_tube_lower _ hW hd hr.1).trans (le_trans ?_ (tube_upper _ hr.1 hr.2.le))
+      rw [measureReal_def,parallel_volume _ hr.1 hW]
+      exact ENNReal.toReal_mono (measure_ne_top _ _) (measure_mono (subset_univ _))
+    have ht : Tendsto (fun r : ℝ => C * r^d) (𝓝[>] 0) (𝓝 0) := by
+      simpa only [Pi.pow_apply,id_eq,zero_pow hd',mul_zero] using
+        ((continuous_id.pow d).const_mul C).continuousWithinAt (x:=(0:ℝ)) (s:=Ioi 0) |>.tendsto
+    exact hpos.not_ge (ge_of_tendsto ht he)
   rw [areaMeasure,ite_eq_right hd]
 
 end CapillaryLp.Steiner

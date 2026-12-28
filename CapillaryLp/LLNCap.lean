@@ -43,9 +43,8 @@ theorem section_6_lln (hk : 1 ≤ k) (hkn : k < n) (hp : 1 < p) (hpk : p < k+1)
     ∃ (O : Operators M' N' k) (H : FamilySystem O J' p φ) (C c δ : ℝ),
       Operators.Margin M' k p φ C c δ ∧
       ∀ r > C, LLN.SectionSix H hθ r c δ := by
-  have h₁ := hφ.power hk hp.le le_rfl
-  obtain ⟨v,hv,he,hs⟩ := existence hθ.tan_pos hk hkn le_rfl (hp.trans hpk)
-    h₁.smooth h₁.pos h₁.even (h₁.datum hθ)
+  obtain ⟨v,hv,he,hs,_⟩ := section_6_initial_power hk hkn hp hθ hφ
+  rw [← funext (psi_start k p φ)] at hs
   exact LLN.continuation_from_one hk hkn hp hpk hθ hφ ha ha' hv he hs M' N' J'
 
 theorem exists_surface_by_lln (hk : 1 ≤ k) (hkn : k < n) (hp : 1 < p) (hpk : p < k+1)

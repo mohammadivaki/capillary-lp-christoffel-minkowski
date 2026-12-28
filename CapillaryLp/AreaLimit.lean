@@ -84,4 +84,22 @@ theorem area_limit_relative (hA : Tendsto A atTop (𝓝 K)) (hs : W ⊆ sphere 0
   filter_upwards [area_ae (A i) k] with u hu
   exact ⟨fun h => ⟨h,mem_sphere_zero_iff_norm.mpr hu⟩,fun h => h.1⟩
 
+theorem area_liminf_open (hA : Tendsto A atTop (𝓝 K)) (hs : W ⊆ sphere 0 1)
+    (ho : openSphere W) :
+    areaMeasure K k W ≤ liminf (fun i => areaMeasure (A i) k W) atTop := by
+  by_contra! h
+  obtain ⟨c,hc,hc'⟩ := exists_between h
+  obtain ⟨ψ,hψ,hp⟩ := subseq_forall_of_frequently
+    (p:=fun K : ConvexBody V => areaMeasure K k W < c) hA
+    (frequently_lt_of_liminf_lt (by isBoundedDefault) hc)
+  exact hc'.not_ge (area_limit_relative hψ hs ho (Eventually.of_forall fun i => (hp i).le))
+
+theorem area_limsup_closed (hA : Tendsto A atTop (𝓝 K)) (W : Set V) :
+    limsup (fun i => areaMeasure (A i) k W) atTop ≤
+      limsup (fun i => areaMeasure (A i) k (closure W)) atTop ∧
+    limsup (fun i => areaMeasure (A i) k (closure W)) atTop ≤ areaMeasure K k (closure W) :=
+  ⟨limsup_le_limsup (Eventually.of_forall fun _ => measure_mono subset_closure),
+    FiniteMeasure.limsup_measure_closed_le_of_tendsto
+      (((area_cont k).tendsto K).comp hA) isClosed_closure⟩
+
 end CapillaryLp.Steiner

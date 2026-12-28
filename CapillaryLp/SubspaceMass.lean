@@ -1,4 +1,6 @@
 import CapillaryLp.SubspaceSupport
+import CapillaryLp.IntrinsicArea
+import CapillaryLp.SupportLimit
 import CapillaryLp.LiftingFormula
 
 /-! # A positive area measure away from the orthogonal sphere -/

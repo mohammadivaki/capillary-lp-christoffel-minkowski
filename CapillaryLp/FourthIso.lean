@@ -20,9 +20,9 @@ open scoped Matrix.Norms.Elementwise
 variable {A : E n → DualMat n} {B : E n → ℝ} {k : ℕ}
 
 
-theorem Background.hom_fourth (h : Background R k u) (hr : RangeCondition R α) :
+theorem Background.upgrade_second (h : Background R k u) (hr : RangeCondition R α)
+    (hi : HomogeneousIso R α 0 (sigmaOperator k u)) :
     HomogeneousIso R α 2 (sigmaOperator k u) := by
-  have hi := h.hom_second hr
   refine ⟨hi.kernel,?_⟩
   intro f hf he
   obtain ⟨v,hv,hv',he',hb,hl⟩ := hi.solve f hf.down.down he
@@ -30,6 +30,10 @@ theorem Background.hom_fourth (h : Background R k u) (hr : RangeCondition R α) 
   have hs := (sigmaOperator_data hr.pos h.smooth h.even k).smooth
   have hn := lt_of_le_of_lt (Nat.zero_le k) h.high
   exact ⟨v,hv,linear_four hr hn ha hs hv hb hv' (hf.congr hl.symm),he',hb,hl⟩
+
+theorem Background.hom_fourth (h : Background R k u) (hr : RangeCondition R α) :
+    HomogeneousIso R α 2 (sigmaOperator k u) :=
+  h.upgrade_second hr (h.hom_second hr)
 
 theorem Background.both (h : Background R k u) (hr : RangeCondition R α)
     (hm : m = 2 ∨ m = 4) : LinearizedIso R k α (m-2) u := by

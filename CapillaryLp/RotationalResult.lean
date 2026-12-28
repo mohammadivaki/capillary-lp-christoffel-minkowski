@@ -1,5 +1,6 @@
 import CapillaryLp.RotationalHeight
-import CapillaryLp.PrescribedHeight
+import CapillaryLp.IntegralUpper
+import CapillaryLp.PrescribedCap
 
 /-! # Theorem 3.4 with the constant from the quadratic barrier -/
 noncomputable section
@@ -41,6 +42,10 @@ variable {a₁ b₁ c₁ : E n} {U : Fin n → E (n+1) → ℝ}
 
 variable {l H Q : ℝ}
 
+def HeightBounds (θ δ M : ℝ) (Γ : Set (E (n+1))) (ν : E (n+1) → E (n+1)) :=
+  ∃ h, IsGreatest ((fun q => ⟪q,vertical n⟫) '' Γ) h ∧ δ ≤ h ∧
+    BoundedOnCap θ (δ * Real.cos θ) M (capSupport θ Γ ν)
+
 theorem theorem_3_4_barrier (hθ : Acute θ) (hk : 1 ≤ k) (hkn : k ≤ n) (hp : p < k+1)
     (hl : 0 < l) (hl' : l ≤ 1) (hH : 0 < H) :
     ∃ M : ℝ, 1 < M ∧ 0 < Rotation.heightConstant n k θ l H M p ∧
@@ -48,7 +53,7 @@ theorem theorem_3_4_barrier (hθ : Acute θ) (hk : 1 ≤ k) (hkn : k ≤ n) (hp 
         PrescribedCap θ k Q Φ Γ K ν → RotationalSurface Γ → BoundedOnCap θ l H Φ →
         Q ∈ Icc 1 p → HeightBounds θ (Rotation.heightConstant n k θ l H M p) M Γ ν := by
   have hn : 0 < n := by omega
-  obtain ⟨M,hM,hm⟩ := lemma_3_1 hn hθ hkn hp hl hH
+  obtain ⟨M,hM,hm⟩ := lemma_3_1_integral hθ hk hkn hp hl H
   refine ⟨M,hM,Rotation.heightConstant_pos hθ hkn hl hH hM.le p,?_⟩
   intro Γ K ν Φ Q h he hΦ hQ
   obtain ⟨u,hu,hs,hg,_,ha,hp'⟩ := h.chart hn hθ hkn

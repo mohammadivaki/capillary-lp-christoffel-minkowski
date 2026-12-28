@@ -47,16 +47,44 @@ theorem inscribed_in_span (hK : symmetric K) (hl : L = Submodule.span ℝ (K : S
 variable [MeasurableSpace V] [BorelSpace V]
 
 /-- Corollary 3.9 for polytopes, from the normal cones in Lemma 3.8. -/
+theorem corollary_3_9_polytope (hP : IsPolytope (P : Set V)) (hp : Dir (P : Set V) = L)
+    (hl : finrank ℝ L < finrank ℝ V) :
+    (∀ W, MeasurableSet W → W ⊆ sphere 0 1 →
+      areaMeasure P (finrank ℝ L) W =
+        μHE[finrank ℝ V - 1 - finrank ℝ L] ((Lᗮ : Set V) ∩ W) /
+          (finrank ℝ V - 1).choose (finrank ℝ L) * μHE[finrank ℝ L] (P : Set V)) ∧
+    (areaMeasure P (finrank ℝ L)).support ⊆ sphere 0 1 ∩ (Lᗮ : Set V) := by
+  have he : kFaces hP (finrank ℝ L) = {(P : Set V)} := by
+    ext F
+    rw [Finset.mem_singleton,mem_kFaces]
+    constructor
+    · rintro ⟨⟨hf,hn⟩,hd⟩
+      by_contra ht
+      have h := isFace_iff.mp hf
+      have hh := TauCeti.finrank_vectorSpan_lt_of_disjoint_intrinsicInterior
+        (h.convex P.convex) hn h.subset (disjoint_left.mpr fun _ hx hy =>
+          ht (h.eq_of_mem_intrinsicInterior (intrinsicInterior_subset hx) hy))
+      change dim F < finrank ℝ (Dir (P : Set V)) at hh
+      rw [hd,hp] at hh
+      exact lt_irrefl _ hh
+    rintro rfl
+    exact ⟨⟨isFace_self _,P.nonempty⟩,by rw [dim,hp]⟩
+  have hn : normalCone (P : Set V) (P : Set V) = (Lᗮ : Set V) :=
+    (normalCone_self_eq_orthogonal_vectorSpan _).trans (by rw [← hp])
+  obtain ⟨ha,hs,_⟩ := lemma_3_8 hP hl
+  constructor
+  · intro W hw hu
+    rw [ha W hw hu,he,Finset.sum_singleton,hn]
+  intro u hu
+  obtain ⟨F,hF,h⟩ := mem_iUnion₂.mp (hs hu)
+  rw [he,Finset.mem_singleton] at hF
+  rw [hF,hn] at h
+  exact ⟨h.2,h.1⟩
+
 theorem poly_top_support (hP : IsPolytope (P : Set V)) (hp : Dir (P : Set V) = L)
     (hl : finrank ℝ L < finrank ℝ V) :
-    (areaMeasure P (finrank ℝ L)).support ⊆ sphere 0 1 ∩ (Lᗮ : Set V) := by
-  intro u hu
-  obtain ⟨F,hF,hn,hs⟩ := mem_iUnion₂.mp ((lemma_3_8 hP hl).2.1 hu)
-  obtain ⟨⟨hf,_⟩,hd⟩ := mem_kFaces.mp hF
-  have hsub : F ⊆ (P : Set V) := (isFace_iff.mp hf).subset
-  have he : Dir F = L := Submodule.eq_of_le_of_finrank_le
-    ((vectorSpan_mono ℝ hsub).trans hp.le) hd.ge
-  exact ⟨hs,he ▸ normalCone_subset_orthogonal_vectorSpan _ _ hn⟩
+    (areaMeasure P (finrank ℝ L)).support ⊆ sphere 0 1 ∩ (Lᗮ : Set V) :=
+  (corollary_3_9_polytope hP hp hl).2
 
 /-- Weak convergence passes the support inclusion from polytopes to the limit. -/
 theorem top_support_by_polytopes (hK : symmetric K) (hl : L = Submodule.span ℝ (K : Set V))

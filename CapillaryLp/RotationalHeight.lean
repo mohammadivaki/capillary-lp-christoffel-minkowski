@@ -44,13 +44,15 @@ theorem barrier_height (hθ : Acute θ) (hk : 1 ≤ k) (hkn : k ≤ n)
 theorem lower_radius (hθ : Acute θ) (hkn : k ≤ n) (hp : p < k+1)
     (hl : 0 < l) (hl' : l ≤ 1) (hq : Q ≤ p)
     (hu : Solves (Real.tan θ) k Q φ u) (he : EvenOn (Real.tan θ) u)
-    (hf : footprint (Real.tan θ) u = disk n r) (hn : 0 < n)
+    (hs : Smooth (Real.tan θ) u) (hf : footprint (Real.tan θ) u = disk n r) (hn : 0 < n)
     (hφ : ∀ x ∈ disk n (Real.tan θ), l ≤ φ x) :
     minimumSupport n k θ l p / (1 + Real.tan θ) ≤ r := by
   obtain ⟨x,hx,hh⟩ := lemma_3_3 hθ hkn hp hl hl' hq hu hφ
   have ht := hθ.tan_pos
   rw [div_le_iff₀ (by positivity),mul_comm r]
-  exact hh.trans (support_le_radius hn ht hu.cap he hf hx)
+  refine hh.trans ((support_le_radius hn hu.cap hf hx).trans ?_)
+  rw [add_mul,one_mul]
+  exact add_le_add le_rfl (height_le_radius hn hθ hu.cap hs he hf)
 
 def heightConstant (n k : ℕ) (θ l H M p : ℝ) :=
   factor n k H M p / 2 * (minimumSupport n k θ l p / (1 + Real.tan θ))^2
@@ -74,7 +76,7 @@ theorem explicit_height (hθ : Acute θ) (hk : 1 ≤ k) (hkn : k ≤ n) (hp : p 
   have ht := hθ.tan_pos
   have hev := (hu.cap.even_iff ht).mp he.even
   obtain ⟨r,_,hf⟩ := ball_footprint hn ht hu.cap he
-  have hlr := lower_radius hθ hkn hp hl hl' hq.2 hu hev hf hn (fun x hx => (hφ x hx).1)
+  have hlr := lower_radius hθ hkn hp hl hl' hq.2 hu hev hs hf hn (fun x hx => (hφ x hx).1)
   have hc := factor_pos hkn hH hM p
   have hpos := div_pos (minimumSupport_pos hθ hkn hl p) (by positivity : 0 < 1 + Real.tan θ)
   exact (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hpos.le hlr 2)

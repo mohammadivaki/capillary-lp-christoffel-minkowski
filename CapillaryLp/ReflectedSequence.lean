@@ -31,14 +31,25 @@ theorem controls (hn : 0 < n) (hθ : Acute θ) (hk : k ≤ n) (hl : 0 < l)
     (hu : ∀ i, Solves (Real.tan θ) k (P i) (Φ i) (U i))
     (hφ : ∀ i, Between (Real.tan θ) l H (Φ i)) (hp : ∀ i, P i ∈ Icc 1 p)
     (hm : 1 ≤ M) (hb : ∀ i, ∀ x ∈ disk n (Real.tan θ), support (U i) x ≤ M) :
-    CapBounds (sequence (Real.tan θ) U) k (vertical n) θ := by
+    CapBounds (sequence (Real.tan θ) U) k (vertical n) θ P M p
+      (ENNReal.ofReal (l / (n.choose k:ℝ))) (ENNReal.ofReal (H / (n.choose k:ℝ))) := by
   have ht (i : ℕ) := reflected_patch hn hθ.tan_pos (hu i).cap
-  constructor
-  · exact ⟨_,bound_finite n k H p (zero_lt_one.trans_le hm),fun i W hs hw =>
-      area_upper hk (hu i) (ht i) (hφ i) (hp i) hm (hb i) (hs.trans (cap_inclusion n hθ)) hw⟩
-  · intro c hc
-    exact ⟨_,bound_pos hk hl (min c 1) p,fun i W hs hw hh =>
-      area_lower hk (hu i) (ht i) (hφ i) (hp i) hc hh (hs.trans (cap_inclusion n hθ)) hw⟩
+  have hc : 0 < (n.choose k:ℝ) := by exact_mod_cast Nat.choose_pos hk
+  refine ⟨ENNReal.ofReal_pos.mpr (div_pos hl hc),ENNReal.ofReal_ne_top,hm,hp,?_,?_⟩
+  · intro i v hv
+    obtain ⟨x,hx,rfl⟩ := cap_inclusion n hθ hv
+    rw [sequence,patch_support (ht i) hx]
+    exact hb i x hx
+  exact fun i W hs hw => bounds hk (hu i) (ht i) (hφ i) (hs.trans (cap_inclusion n hθ)) hw
+
+theorem selection_with_exponents (hn : 0 < n) (hR : 0 < R) (hM : 0 ≤ M)
+    (hu : ∀ i, Cap R (U i)) (ha : ∀ i, ∀ x ∈ disk n R, U i x ≤ M)
+    (hp : ∀ i, P i ∈ Icc 1 p) :
+    ∃ Q ∈ Icc 1 p, ∃ (K : Solid (n+1)) (ψ : ℕ → ℕ), StrictMono ψ ∧
+      Tendsto (P ∘ ψ) atTop (𝓝 Q) ∧ Tendsto (sequence R (U ∘ ψ)) atTop (𝓝 K) := by
+  obtain ⟨Q,hQ,ι,hι,ht⟩ := isCompact_Icc.tendsto_subseq hp
+  obtain ⟨K,ψ,hψ,hA⟩ := selection hn hR hM (fun i => hu (ι i)) (fun i => ha (ι i))
+  exact ⟨Q,hQ,K,ι ∘ ψ,hι.comp hψ,ht.comp hψ.tendsto_atTop,hA⟩
 
 theorem limit_contradiction (hθ : Acute θ) (hk : 1 ≤ k) (hkn : k ≤ n) (hp : p < k+1)
     (hl : 0 < l) (_hH : 0 < H)
@@ -51,8 +62,8 @@ theorem limit_contradiction (hθ : Acute θ) (hk : 1 ≤ k) (hkn : k ≤ n) (hp 
   obtain ⟨M,hM,hb⟩ := lemma_3_1_integral hθ.tan_pos hk hkn hp hl H
   have hm := hM.le
   have hmax (i : ℕ) := hb _ _ _ (hu i) (hφ i) (hP i)
-  obtain ⟨K,ψ,hψ,hA⟩ := selection hn hθ.tan_pos (zero_le_one.trans hm)
-    (fun i => (hu i).cap) hmax
+  obtain ⟨Q,hQ,K,ψ,hψ,hq,hA⟩ := selection_with_exponents hn hθ.tan_pos (zero_le_one.trans hm)
+    (fun i => (hu i).cap) hmax hP
   have hu' (i : ℕ) := (hu (ψ i)).cap
   have hsym (i : ℕ) := reflected_symmetric hn hθ.tan_pos (hu' i) (he (ψ i))
   have hwt := controls hn hθ hkn hl (fun i => hu (ψ i)) (fun i => hφ (ψ i)) (fun i => hP (ψ i))

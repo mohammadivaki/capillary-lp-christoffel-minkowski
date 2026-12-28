@@ -75,7 +75,7 @@ theorem degree_of_initial (F : FamilySystem O H p φ)
   have hb : Background (Real.tan θ) k v := ⟨hk,hkn,hd,hs.cap,hs.pos,he⟩
   exact ⟨z₀,compute (homotopy F hD hQ h hr hk hkn hφ) hp.le hz hz' hun
     (F.has_deriv 1 (FamilySystem.closed_pos h.lower (subset_closure hz)))
-    (F.initial_iso hb hs heq)⟩
+    (F.initial_iso U V W G hθ hb hs heq)⟩
 
 /-- The uniform fourth-order isomorphism for the coefficient family of Section 6. -/
 def CommonShift (n : ℕ) (θ : ℝ) (α : ℝ≥0) : Prop :=

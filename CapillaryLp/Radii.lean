@@ -1,5 +1,4 @@
-import CapillaryLp.TraceInterior
-import CapillaryLp.TraceBoundary
+import CapillaryLp.ConormalData
 
 /-! # The uniform bound for the sum of the principal radii -/
 noncomputable section
@@ -66,30 +65,26 @@ theorem DataPath.radius_bound (h : DataPath R p S Q Φ) (hR : 0 < R)
       ∀ x ∈ disk n R, sigma 1 u x ≤ n * B ∧ ‖D2 u x‖ ≤ B ∧
         (B • Hess w x - Hess u x).PosSemidef := by
   obtain ⟨δ,M,hδ,_,h1⟩ := h.first hR hk hkn hp
-  obtain ⟨c,J,hc,hJ,hb⟩ := h.rhs_bound hkn hδ M
-  obtain ⟨K,hK,hi⟩ := h.test_bound hkn hδ M (M/R)
-  let A := rimBound n R J
-  let B := max (n * c) (max (n * K * (1+R^2)^2 * c) ((k * (A * c) + n * c) * A))
-  refine ⟨max 1 B,le_max_left _ _,?_⟩
+  rcases hk.eq_or_lt with rfl|hk'
+  · obtain ⟨c,_,_,_,hb⟩ := h.rhs_bound hkn hδ M
+    refine ⟨max 1 (n * c),le_max_left _ _,?_⟩
+    intro t ht u hu he _ y hy
+    refine trace_controls_hessian hkn hu.cap hy (le_max_left _ _) (le_max_of_le_right ?_)
+    have hs := (hb t ht y hy (u y) ((h1 _ ht _ hu he).1 _ hy)).1
+    rw [← hu.area_eq hkn hy] at hs
+    rw [sigma,Nat.choose_one_right,div_le_iff₀ (Hess_w_pos y).det_pos,mul_assoc]
+    exact mul_le_mul_of_nonneg_left hs (by positivity)
+  obtain ⟨K,_,hi⟩ := h.interior_bound hR hk hkn hp hδ M
+  obtain ⟨_,J,_,hb⟩ := h.boundary_bound hR hk' hkn hδ M
+  refine ⟨max 1 (max K J),le_max_left _ _,?_⟩
   intro t ht u hu he hd y hy
   obtain ⟨hv,hg⟩ := h1 _ ht _ hu he
   refine trace_controls_hessian (hk.trans hkn) hu.cap hy (le_max_left _ _) (le_max_of_le_right ?_)
-  rcases hk.eq_or_lt with rfl|hk'
-  · have hs := (hb t ht y hy (u y) (hv _ hy)).1
-    rw [← hu.area_eq hkn hy] at hs
-    apply le_max_of_le_left
-    rw [sigma,Nat.choose_one_right,div_le_iff₀ (Hess_w_pos y).det_pos,mul_assoc]
-    exact mul_le_mul_of_nonneg_left hs (by positivity)
   obtain ⟨x,hx,hm⟩ := (disk_compact n R).exists_isMaxOn ⟨y,hy⟩ (sigma_cont hu.cap.reg 1)
-  obtain ⟨hs,hd'⟩ := hb t ht x hx (u x) (hv _ hx)
-  rw [← hu.area_eq hkn hx] at hs hd'
-  refine (hm hy).trans (le_max_of_le_right ?_)
+  apply (hm hy).trans
   rcases (mem_disk.mp hx).lt_or_eq with hl|hr
-  · obtain ⟨hcd,hh⟩ := hi t ht x hx (u x) (hv _ hx) (gradient u x) (hg _ hx)
-    exact le_max_of_le_left (TraceEstimate.interior hu hl (hd _ hx) hk hkn
-      (h.range t ht).1 (h.pos _ ht) hc hs hcd hK hh hm)
-  rw [← h.rim_derivative hR hkn ht hu hr (hd.c3 _ hx)] at hd'
-  exact le_max_of_le_right (TraceEstimate.boundary hR hu.cap hd.c3 hr hk' hkn hc hs hJ hd' hm)
+  · exact le_max_of_le_left (hi t ht u hu x hl (hd _ hx) (hv _ hx) (hg _ hx) hm)
+  exact le_max_of_le_right (hb t ht u hu x hr hd.c3 (hv _ hx) hm).2
 
 /-- Lemma 4.1, simultaneously for all exponents in the closed interval. -/
 theorem lemma_4_1 {φ : E n → ℝ} (hR : 0 < R) (hk : 1 ≤ k) (hkn : k ≤ n)

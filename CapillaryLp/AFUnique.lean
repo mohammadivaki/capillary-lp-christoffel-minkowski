@@ -86,8 +86,8 @@ theorem prescribed_unique_af (hθ : Acute θ) (hk : 1 ≤ k) (hkn : k < n)
     EqOn (capSupport θ Γ ν) (capSupport θ Λ N) (unitCap n θ) ∧
       Γ = Λ ∧ K = P ∧ EqOn ν N Γ := by
   have hn : 0 < n := by omega
-  obtain ⟨u,hu,_,_,_,ha,hs⟩ := h.chart hn hθ hkn.le
-  obtain ⟨v,hv,_,_,_,hb,ht⟩ := h'.chart hn hθ hkn.le
+  obtain ⟨u,hu,_,_,huK,ha,hs⟩ := h.chart hn hθ hkn.le
+  obtain ⟨v,hv,_,_,hvP,hb,ht⟩ := h'.chart hn hθ hkn.le
   have h₁ : Solves (Real.tan θ) k p (pull θ Φ) u := by
     simpa only [lift_support] using hs.solves hn hθ hkn.le
   have h₂ : Solves (Real.tan θ) k p (pull θ Φ) v := by
@@ -96,16 +96,19 @@ theorem prescribed_unique_af (hθ : Acute θ) (hk : 1 ≤ k) (hkn : k < n)
   have hev : EvenOn (Real.tan θ) v := by simpa only [lift_support] using ht.even hl
   obtain ⟨he,hc⟩ := power_equal hθ hk hkn.le hp hpk h h'
   obtain ⟨c,hc',hu'⟩ := power_scale (by omega) hk hkn.le h₁ h₂ hθ.tan_pos heu hev
-    (cross_pairing hθ hkn.le h ha hu hb.value)
-    ((cross_self (of_acute hθ) h.positive).symm.trans (cross_pairing hθ hkn.le h ha hu ha.value))
-    ((cross_self (of_acute hθ) h'.positive).symm.trans (cross_pairing hθ hkn.le h' hb hv hb.value))
+    (cross_pairing_capillary hn hθ hkn.le h h' hu hv h₂.pos huK hvP)
+    ((cross_self (of_acute hθ) h.positive).symm.trans
+      (cross_pairing_capillary hn hθ hkn.le h h hu hu h₁.pos huK huK))
+    ((cross_self (of_acute hθ) h'.positive).symm.trans
+      (cross_pairing_capillary hn hθ hkn.le h' h' hv hv h₂.pos hvP hvP))
     he hc
-  rw [solution_scale_one hθ.tan_pos hkn.le hpk h₁ h₂ hc' hu',one_smul] at hu'
-  have he' : EqOn (capSupport θ Γ ν) (capSupport θ Λ N) (unitCap n θ) := by
+  have hs' : EqOn (capSupport θ Λ N) (c • capSupport θ Γ ν) (unitCap n θ) := by
     intro q hq
     obtain ⟨x,hx,rfl⟩ := (zeta_bijective n hθ).surjOn hq
-    exact (ha.value hx).symm.trans ((congrArg (· / w x) (hu' hx).symm).trans (hb.value hx))
-  exact ⟨he',support_determines h.surface h'.surface (of_acute hθ) hn he'⟩
+    change pull θ (capSupport θ Λ N) x = c * pull θ (capSupport θ Γ ν) x
+    rw [← hb.value hx,← ha.value hx,support,support,hu' hx,Pi.smul_apply,smul_eq_mul,mul_div_assoc]
+  rw [solution_scale_one hθ.tan_pos hkn.le hpk h₁ h₂ hc' hu',one_smul] at hs'
+  exact ⟨hs'.symm,support_determines h.surface h'.surface (of_acute hθ) hn hs'.symm⟩
 
 /-- The support of an even solution is positive on the whole cap. -/
 theorem OnCap.prescribed (h : OnCap θ k p Φ Γ) (hθ : Acute θ) (hn : 0 < n) (hk : k ≤ n) :

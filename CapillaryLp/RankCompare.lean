@@ -1,4 +1,4 @@
-import CapillaryLp.RankShift
+import CapillaryLp.RankBarrier
 
 /-! # Comparison of the least radius with the exponential barrier -/
 noncomputable section
@@ -44,8 +44,8 @@ theorem RankEquation.compare_barrier (h : RankEquation R k d f u)
     ∃ A t : ℝ, 0 < A ∧ 0 < t ∧ ∀ x ∈ closedBall c r, ∀ b : E n,
       t * barrier A r c x * D2 w x b b ≤ D2 u x b b := by
   have hc := h.reg.c3.c2
-  obtain ⟨C,hC,hb⟩ := h.viscosity_inequality
-  obtain ⟨A,hA,hB⟩ := h.barrier_exists hC hr (ball_subset_disk hs)
+  obtain ⟨C,hC,hb⟩ := h.spherical_viscosity
+  obtain ⟨A,hA,hB⟩ := h.spherical_barrier_exists hC hr (ball_subset_disk hs)
   obtain ⟨t,ht,hi⟩ := barrier_factor hc hA hr hs hp
   refine ⟨A,t,hA,ht,?_⟩
   intro y hy
@@ -78,4 +78,3 @@ theorem RankEquation.compare_barrier (h : RankEquation R k d f u)
 
 
 end CapillaryLp
-

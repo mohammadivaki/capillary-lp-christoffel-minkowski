@@ -1,4 +1,4 @@
-import CapillaryLp.TraceMetric
+import CapillaryLp.RimSpherical
 import CapillaryLp.PrincipalSlot
 
 /-! # The tangential and normal parts of the radial derivative at the rim -/
@@ -24,6 +24,12 @@ theorem normal_form (x a : E n) :
   rw [normalPart,form_smul,outer_form]
   ring
 
+theorem conormal_projector (hR : 0 < R) (hx : ‖x‖ = R) (a : E n) :
+    form (normalPart x) a a / w x = metric x (mu R x) a ^ 2 := by
+  have hw := w_pos x
+  rw [normal_form,mu_metric hR,hx]
+  field_simp
+
 theorem normal_act (x : E n) : act (Hess w x) x = (1 / w x^3) • x := by
   apply ext_inner_right ℝ
   intro b
@@ -40,7 +46,7 @@ theorem principal (hR : 0 < R) (hu : Cap R u) (hx : ‖x‖ = R)
   obtain ⟨b,t,hb,rfl⟩ := split_radial hR hx a
   rw [real_inner_smul_left,inner_act,inner_act,form_Hess (hu.reg _ hm),form_Hess (w_cd2 x),
     map_add,map_add,map_smul,map_smul,hu.reg.symm hm x b,(w_reg _ R).symm hm x b,
-    robin_cross hR (hu.reg _ hm) hu.robin hx hb,w_cross x b hb,he]
+    radial_cross hR hu hx hb,w_cross x b hb,he]
   simp [mul_left_comm]
 
 theorem normal_expansion {r : ℝ} (he : act H x = r • act (Hess w x) x)
@@ -119,10 +125,8 @@ theorem tangent_slots (hR : 0 < R) (hu : Cap R u) (hc : C3 R u) (hx : ‖x‖ = 
   have ht (a : E n) (ha : ⟪x,a⟫ = 0) : form (V - γ • normalPart x) a a = 0 := by
     unfold V
     rw [form_sub,form_smul,normal_form,ha,form_sub,form_add,form_smul,form_D_Hess (hc _ hm),
-      form_Hess (hu.reg _ hm),form_Hess (w_cd2 x),robin_tangent hR hc hu.robin hx ha,
-      he,w_radial,hx,w_tangent x a ha]
-    field_simp
-    ring
+      form_Hess (hu.reg _ hm),form_Hess (w_cd2 x),tangential_component hR hu (hc _ hm) hx ha he]
+    simp
   obtain ⟨b,hb,hb'⟩ := cross_form hR hx (hv.sub ((normal_psd x).isHermitian.smul (show IsSelfAdjoint γ from star_trivial _))) ht
     (by unfold γ; rw [form_sub,form_smul,div_mul_cancel₀ _ h₀.ne',sub_self])
   refine ⟨γ,fun j hj hj' => ?_⟩

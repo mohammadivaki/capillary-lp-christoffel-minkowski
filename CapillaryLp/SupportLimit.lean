@@ -1,4 +1,5 @@
 import CapillaryLp.DistanceLimit
+import CapillaryLp.SubspaceBody
 import PaperLib.Geometry.Convex.SteinerPoint
 
 /-! # A positive support bound in the span of a Hausdorff limit -/
@@ -51,17 +52,43 @@ theorem support_pos (hk : symmetric K) (hx : x ∈ Submodule.span ℝ (K : Set V
   have hz : ⟪x,x⟫ = 0 := he hx
   simp [hn] at hz
 
+theorem interior_in_span (hs : symmetric K) (hl : L = Submodule.span ℝ (K : Set V))
+    (hH : ambient H = K) : (interior (H : Set L)).Nonempty := by
+  obtain ⟨x,hx⟩ := K.nonempty
+  have hz : (0:V) ∈ (K : Set V) := by
+    simpa only [midpoint_self_neg] using K.convex.midpoint_mem hx (hs _ hx)
+  have hz' : (0:L) ∈ (H : Set L) := by
+    apply (ambient_mem _ _).mp
+    rw [hH]
+    exact hz
+  rw [H.convex.interior_nonempty_iff_affineSpan_eq_top,
+    AffineSubspace.affineSpan_eq_top_iff_vectorSpan_eq_top_of_nonempty ℝ L L H.nonempty,
+    vectorSpan_eq_span_vsub_set_right ℝ hz']
+  simp only [vsub_eq_sub,sub_zero,image_id']
+  apply Submodule.map_injective_of_injective L.subtype_injective
+  rw [Submodule.map_span,Submodule.map_top,L.range_subtype]
+  change Submodule.span ℝ ((ambient H : ConvexBody V) : Set V) = L
+  rw [hH,← hl]
+
 theorem positive_span (hk : symmetric K) (hl : L = Submodule.span ℝ (K : Set V)) :
     ∃ c > 0, ∀ ξ : L, ‖ξ‖ = 1 → 2*c ≤ K.innerSupportFun ξ := by
-  have hc : Continuous (fun ξ : L => K.innerSupportFun ξ) :=
-    K.lipschitzWith_innerSupportFun.continuous.comp continuous_subtypeVal
-  rcases (sphere (0:L) 1).eq_empty_or_nonempty with h|h
-  · exact ⟨1,one_pos,fun ξ hξ =>
-      (notMem_empty ξ (h ▸ mem_sphere_zero_iff_norm.mpr hξ)).elim⟩
-  obtain ⟨η,hη,he⟩ := (isCompact_sphere (0:L) 1).exists_isMinOn h hc.continuousOn
-  have hd := support_pos hk (hl ▸ η.2) (mem_sphere_zero_iff_norm.mp hη)
-  refine ⟨_,half_pos hd,fun ξ hξ => ?_⟩
-  rw [mul_div_cancel₀ _ (by norm_num : (2:ℝ) ≠ 0)]
-  exact he (mem_sphere_zero_iff_norm.mpr hξ)
+  have hs : (K : Set V) ⊆ L := by rw [hl]; exact Submodule.subset_span
+  obtain ⟨H,hH⟩ := subspace_rep hs
+  obtain ⟨y,hy⟩ := interior_in_span hk hl hH
+  obtain ⟨r,hr,hb⟩ := Metric.mem_nhds_iff.mp (mem_interior_iff_mem_nhds.mp hy)
+  have he (x : L) (hx : x ∈ H) : (x:V) ∈ K := hH ▸ (ambient_mem H x).mpr hx
+  refine ⟨r/8,by positivity,fun ξ hξ => ?_⟩
+  have hu : y + (r/2) • ξ ∈ H := by
+    apply hb
+    rw [mem_ball,dist_eq_norm,add_sub_cancel_left,norm_smul,Real.norm_of_nonneg
+      (half_pos hr).le,hξ,mul_one]
+    exact half_lt_self hr
+  have ha := ConvexBody.inner_le_innerSupportFun (ξ:V) (he _ hu)
+  have hc := ConvexBody.inner_le_innerSupportFun (ξ:V) (hk _ (he y (interior_subset hy)))
+  change ⟪(y:V)+(r/2) • (ξ:V),(ξ:V)⟫ ≤ K.innerSupportFun ξ at ha
+  rw [inner_add_left,real_inner_smul_left,real_inner_self_eq_norm_sq,
+    show ‖(ξ:V)‖ = 1 from hξ,one_pow,mul_one] at ha
+  rw [inner_neg_left] at hc
+  linarith only [ha,hc]
 
 end CapillaryLp.Steiner

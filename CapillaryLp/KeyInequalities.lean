@@ -1,4 +1,5 @@
 import CapillaryLp.HolderComparison
+import CapillaryLp.WideClassical
 
 /-! # The two integral inequalities in Section 6 -/
 noncomputable section
@@ -64,6 +65,36 @@ theorem cross_pairing (hθ : Acute θ) (hkn : k ≤ n)
   rw [← integral_pairing hθ hkn ha hu.reg hv]
   refine integral_congr (of_acute hθ) (fun q hq => ?_)
   rw [h.sigma_value hq,mul_assoc]
+
+/-- The first identity of the uniqueness proof, with the normalization of Definition 2.3. -/
+theorem cross_capillaryVolume (hθ : Angle θ) (hkn : k ≤ n)
+    (h : PrescribedCap θ k p Φ Γ K ν) (τ : E (n+1) → ℝ) :
+    crossIntegral θ p Φ τ (capSupport θ Γ ν) =
+      (n+1:ℝ) * (n.choose k:ℝ) *
+        capillaryVolume θ τ (copies n k (capSupport θ Γ ν) (weight θ)) := by
+  have hc : 0 < (n.choose k:ℝ) := by exact_mod_cast Nat.choose_pos hkn
+  rw [definition_2_3 hθ hkn,← mul_assoc,← integral_const_mul,crossIntegral,capIntegral]
+  refine setIntegral_congr_fun (unitCap_compact n hθ).measurableSet fun q hq => ?_
+  rw [h.sigma_value hq]
+  field_simp
+
+theorem cross_pairing_capillary (hn : 0 < n) (hθ : Acute θ) (hkn : k ≤ n)
+    (h : PrescribedCap θ k p Φ Γ K ν) (h' : PrescribedCap θ k p Φ Λ P N)
+    (hu : Cap (Real.tan θ) u) (hv : Cap (Real.tan θ) v) (hpv : Positive (Real.tan θ) v)
+    (hK : K = solid (Real.tan θ) u) (hP : P = solid (Real.tan θ) v) :
+    crossIntegral θ p Φ (capSupport θ Λ N) (capSupport θ Γ ν) =
+      (n.choose k:ℝ) * pairing (Real.tan θ) k v u := by
+  have hs : BodySupport θ (capSupport θ Λ N) P := ⟨_,_,h'.surface,fun _ _ => rfl⟩
+  have ht (i : Fin n) : BodySupport θ (copies n k (capSupport θ Γ ν) (weight θ) i)
+      (copies n k K (cutBall n θ) i) := by
+    unfold copies
+    split
+    · exact ⟨_,_,h.surface,fun _ _ => rfl⟩
+    exact ⟨_,_,unit_surface hn (of_acute hθ),fun _ hq =>
+      (model_support hn (of_acute hθ) hq).symm⟩
+  rw [cross_capillaryVolume (of_acute hθ) hkn h,capillaryVolume_eq hθ hn hs ht,
+    pairing_mv hn hθ.tan_pos hu hv hpv hkn,hK,hP,cutBall_acute hn hθ,modelSolid,firstMV]
+  ring
 
 theorem pairing_lower_bound (hn : 0 < n) (hR : 0 < R) (hkn : k ≤ n)
     (hu : Solves R k p φ u) (hv : Solves R k p φ v)
@@ -161,15 +192,18 @@ theorem key_inequalities (hθ : Acute θ) (hk : 1 ≤ k) (hkn : k ≤ n) (hp : 1
     0 < X ∧ 0 < Y ∧ 0 < A ∧
     X^((k:ℝ)/(k+1)) * Y^(1/((k:ℝ)+1)) ≤ A ∧ A ≤ Y^(1/p) * X^((p-1)/p) := by
   have hn : 0 < n := by omega
-  obtain ⟨u,hu,_,_,_,ha,hs⟩ := h.chart hn hθ hkn
-  obtain ⟨v,hv,_,_,_,hb,ht⟩ := h'.chart hn hθ hkn
+  obtain ⟨u,hu,_,_,huK,_,hs⟩ := h.chart hn hθ hkn
+  obtain ⟨v,hv,_,_,hvP,_,ht⟩ := h'.chart hn hθ hkn
   have h₁ : Solves (Real.tan θ) k p (pull θ Φ) u := by
     simpa only [lift_support] using hs.solves hn hθ hkn
   have h₂ : Solves (Real.tan θ) k p (pull θ Φ) v := by
     simpa only [lift_support] using ht.solves hn hθ hkn
-  obtain ⟨hx,hy,ha,hl⟩ := pairing_lower_bound hn hθ.tan_pos hkn h₁ h₂ (cross_pairing hθ hkn h ha hu hb.value)
-    ((cross_self (of_acute hθ) h.positive).symm.trans (cross_pairing hθ hkn h ha hu ha.value))
-    ((cross_self (of_acute hθ) h'.positive).symm.trans (cross_pairing hθ hkn h' hb hv hb.value))
+  obtain ⟨hx,hy,ha,hl⟩ := pairing_lower_bound hn hθ.tan_pos hkn h₁ h₂
+    (cross_pairing_capillary hn hθ hkn h h' hu hv h₂.pos huK hvP)
+    ((cross_self (of_acute hθ) h.positive).symm.trans
+      (cross_pairing_capillary hn hθ hkn h h hu hu h₁.pos huK huK))
+    ((cross_self (of_acute hθ) h'.positive).symm.trans
+      (cross_pairing_capillary hn hθ hkn h' h' hv hv h₂.pos hvP hvP))
   exact ⟨hx,hy,ha,hl,cross_holder (of_acute hθ) hkn hp h h'⟩
 
 

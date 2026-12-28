@@ -1,5 +1,6 @@
 import CapillaryLp.ClosedInclusion
-import CapillaryLp.FrechetResult
+import CapillaryLp.FrechetSystem
+import CapillaryLp.PowerBranch
 
 /-! ## The functions defining the open set in Section 6 -/
 noncomputable section

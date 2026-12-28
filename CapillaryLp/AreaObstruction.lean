@@ -1,4 +1,5 @@
 import CapillaryLp.SmallBelt
+import CapillaryLp.WeightedBelt
 import CapillaryLp.SubspaceApproximation
 
 /-! # The obstruction to a horizontal Hausdorff limit -/
@@ -20,32 +21,10 @@ variable {a b θ : ℝ} {U : Set L} {D : Set Lᗮ} {I : Set ℝ}
 
 variable [MeasurableSpace V] [BorelSpace V] {A : ℕ → ConvexBody V} {z : Lᗮ} {δ : ℝ} {C : ℝ≥0∞}
 
-/-- The area measures are bounded above on the cap. A positive support bound on a
-subset of the cap implies a positive lower bound for the density on that subset. -/
-structure CapBounds (A : ℕ → ConvexBody V) (k : ℕ) (u : V) (θ : ℝ) : Prop where
-  upper : ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ i W, W ⊆ roundCap u θ → MeasurableSet W →
-    areaMeasure (A i) k W ≤ C * angular V W
-  lower : ∀ c : ℝ, 0 < c → ∃ d : ℝ≥0∞, 0 < d ∧ ∀ i W, W ⊆ roundCap u θ → MeasurableSet W →
-    (∀ v ∈ W, c ≤ (A i).innerSupportFun v) → d * angular V W ≤ areaMeasure (A i) k W
+variable {Q : ℕ → ℝ} {M p : ℝ} {d₀ d₁ : ℝ≥0∞}
 
-theorem CapBounds.positive (h : CapBounds A k u θ) (hA : Tendsto A atTop (𝓝 K))
-    (hW : IsClosed W) (hs : W ⊆ roundCap u θ) (hp : 0 < angular V W)
-    {c : ℝ} (hc : 0 < c) (he : ∀ᶠ i in atTop, ∀ v ∈ W, c ≤ (A i).innerSupportFun v) :
-    0 < areaMeasure K k W := by
-  obtain ⟨d,hd,hh⟩ := h.lower c hc
-  refine lt_of_lt_of_le (ENNReal.mul_pos hd.ne' hp.ne') (area_limit_closed hA hW ?_)
-  exact he.mono (fun i hi => hh i W hs hW.measurableSet hi)
-
-theorem CapBounds.limit (h : CapBounds A k u θ) (hA : Tendsto A atTop (𝓝 K)) :
-    ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ W, W ⊆ roundCap u θ → openSphere W →
-      areaMeasure K k W ≤ C * angular V W := by
-  obtain ⟨C,hC,hh⟩ := h.upper
-  refine ⟨C,hC,fun W hs ho => ?_⟩
-  have hw : W ⊆ sphere 0 1 := fun _ h => (hs h).1
-  exact area_limit_relative hA hw ho
-    (Eventually.of_forall fun i => hh i W hs (openSphere_meas hw ho))
-
-theorem no_horizontal_limit (h : CapBounds A k (z:V) θ) (hA : Tendsto A atTop (𝓝 K))
+theorem no_horizontal_limit (h : CapBounds A k (z:V) θ Q M p d₀ d₁)
+    (hA : Tendsto A atTop (𝓝 K))
     (ha : ∀ i, symmetric (A i)) (hk : 0 < k) (hθ : θ ∈ angles)
     (hl : L = Submodule.span ℝ (K : Set V)) (hz : ‖z‖ = 1) (hm : 0 < finrank ℝ L) :
     False := by
@@ -60,32 +39,42 @@ theorem no_horizontal_limit (h : CapBounds A k (z:V) θ) (hA : Tendsto A atTop (
   obtain ⟨b,hb,hb'⟩ := exists_between hθ.1
   obtain ⟨a,ha₀,hab⟩ := exists_between hb
   obtain ⟨δ,_,hzδ,_,ho,_,hs',ha',i₀,hi⟩ := he a b ha₀ hab hb'
-  have hu := belt_unit L z δ a b
-  have hp := openSphere_pos (subset_closure.trans hu) ho (belt_nonempty hm hzδ hab)
-  have hc' := mul_pos hc (angles_sin (show a ∈ angles from ⟨ha₀,hab.trans (hb'.trans hθ.2)⟩))
-  have hw := h.positive hA isClosed_closure hs' (lt_of_lt_of_le hp (measure_mono subset_closure))
-    hc' (eventually_atTop.mpr ⟨i₀,hi⟩)
+  let c' := min c (1/2)
+  have hc' : 0 < c' := lt_min hc (by norm_num)
+  have hsmall {a : ℝ} (ha : a ∈ angles) : c' * sin a < 1 :=
+    (mul_le_of_le_one_right hc'.le (sin_le_one a)).trans_lt
+      (lt_of_le_of_lt (min_le_right _ _) (by norm_num))
+  have hsine := angles_sin (show a ∈ angles from ⟨ha₀,hab.trans (hb'.trans hθ.2)⟩)
+  have hn := h.exclude_zero hA hs' ho (belt_nonempty hm hzδ hab)
+    (mul_pos hc' hsine) (hsmall ⟨ha₀,hab.trans (hb'.trans hθ.2)⟩)
+    (eventually_atTop.mpr ⟨i₀,fun i hi' v hv =>
+      (mul_le_mul_of_nonneg_right (min_le_left _ _) hsine.le).trans (hi i hi' v hv)⟩)
   have hm' : k ≤ finrank ℝ L := by
     by_contra! hlt
     rw [hl] at hlt
-    rw [lemma_3_7 K hlt,FunLike.coe_zero,Pi.zero_apply] at hw
-    exact lt_irrefl _ hw
+    apply hn
+    rw [lemma_3_7 K hlt,FunLike.coe_zero,Pi.zero_apply]
   rcases hm'.lt_or_eq with hr|hr
-  · rw [← hH] at hw
-    have hp' := subspace_area_pos hd hr isClosed_closure.measurableSet hw
-    obtain ⟨C,hC,hbnd⟩ := h.limit hA
+  · have hh := interior_in_span (symmetric_limit hA ha) hl hH
+    have hp' := area_pos_of_interior hh hr
+    let C := (ENNReal.ofReal (M^(1-p)))⁻¹ * d₁
+    have hC : C ≠ ⊤ := ENNReal.mul_ne_top (ENNReal.inv_ne_top.mpr (ENNReal.ofReal_pos.mpr
+      (Real.rpow_pos_of_pos (zero_lt_one.trans_le h.one_le) _)).ne') h.upper
     have hg := ENNReal.mul_pos (ratio_pos (d:=finrank ℝ V) hr).ne' hp'.ne'
     apply hg.not_ge
-    apply belt_limits hk hθ.1 (ENNReal.mul_ne_top hC (measure_ne_top (angular L) (sphere 0 1)))
+    apply belt_limits (m:=finrank ℝ L-1) (e:=finrank ℝ Lᗮ-1) hk (by omega) hθ
+      (ENNReal.mul_ne_top hC (measure_ne_top (angular L) (sphere 0 1)))
     intro a b ha₀ hab hb'
-    obtain ⟨δ,_,hzδ,_,ho,_,hs',_⟩ := he a b ha₀ hab hb'
-    have ht := hbnd _ (subset_closure.trans hs') ho
+    obtain ⟨δ,_,hzδ,_,ho,_,hs',_,i₀,hi⟩ := he a b ha₀ hab hb'
+    have hsa : a ∈ angles := ⟨ha₀,hab.trans (hb'.trans hθ.2)⟩
+    have ht := h.limit hA hs' ho (mul_pos hc' (angles_sin hsa)) (hsmall hsa)
+      (eventually_atTop.mpr ⟨i₀,fun i hi' v hv =>
+        (mul_le_mul_of_nonneg_right (min_le_left _ _) (angles_sin hsa).le).trans (hi i hi' v hv)⟩)
     rw [← hH] at ht
-    exact belt_compare hd hr hzδ (Ioo_subset_Ioo ha₀.le (hb'.trans hθ.2).le)
-      hab (hb'.trans hθ.2) ht
-  · rw [hr] at hw
+    exact belt_compare hd hr hzδ (Ioo_subset_Ioo ha₀.le (hb'.trans hθ.2).le) hab ht
+  · rw [hr] at hn
     have ht := top_support_by_polytopes (symmetric_limit hA ha) hl hd
-    exact hw.ne' (measure_mono_null (ha'.subset_compl_right.trans
+    exact hn (measure_mono_null (ha'.subset_compl_right.trans
       (compl_subset_compl.mpr ht)) Measure.measure_compl_support)
 
 end CapillaryLp.Steiner
