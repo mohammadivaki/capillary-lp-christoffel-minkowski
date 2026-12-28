@@ -1,5 +1,5 @@
 import CapillaryLp.CapPairing
-import CapillaryLp.Maclaurin
+import CapillaryLp.MomentExponents
 
 /-! # The two consecutive curvature polynomials in Lemma 3.1 -/
 noncomputable section
@@ -43,33 +43,6 @@ variable {l H Q : ℝ}
 
 variable {τ : E (n+1) → ℝ} {Λ : Set (E (n+1))} {P : Solid (n+1)} {N : E (n+1) → E (n+1)}
 variable {α β M : ℝ}
-
-def fraction (k : ℕ) := ((k-1:ℕ):ℝ) / k
-def alpha (k : ℕ) (Q : ℝ) := 1 + fraction k * (Q-1)
-def maclaurinFactor (n k : ℕ) := (n.choose (k-1):ℝ) * (n.choose k:ℝ) ^ (-fraction k)
-
-theorem fraction_nonneg (k : ℕ) : 0 ≤ fraction k := by unfold fraction; positivity
-
-theorem maclaurinFactor_pos (hkn : k ≤ n) : 0 < maclaurinFactor n k := by
-  have hc : 0 < (n.choose k:ℝ) := by exact_mod_cast Nat.choose_pos hkn
-  have hc' : 0 < (n.choose (k-1):ℝ) := by exact_mod_cast Nat.choose_pos (show k-1 ≤ n by omega)
-  unfold maclaurinFactor
-  positivity
-
-theorem normalized_maclaurin {A B : Mat n} (ha : A.PosDef) (hb : B.PosDef)
-    (hk : 1 ≤ k) (hkn : k ≤ n) :
-    (md k A B / B.det) ^ fraction k ≤ md (k-1) A B / B.det := by
-  have hm := md_maclaurin ha hb hk hkn (show k-1 ≤ k by omega)
-  rw [show k-(k-1) = 1 by omega,pow_one] at hm
-  have hd := hb.det_pos
-  have hp := md_pos ha hb k
-  have hc : 0 < (k:ℝ) := by exact_mod_cast (show 0 < k by omega)
-  apply le_of_pow_le_pow_left₀ (show k ≠ 0 by omega) (div_pos (md_pos ha hb _) hd).le
-  rw [← Real.rpow_mul_natCast (by positivity),fraction,div_mul_cancel₀ _ hc.ne',
-    Real.rpow_natCast,div_pow,div_pow,div_le_div_iff₀ (by positivity) (by positivity)]
-  have he := mul_le_mul_of_nonneg_right hm (pow_nonneg hd.le (k-1))
-  rw [show B.det^k = B.det * B.det^(k-1) by rw [← pow_succ',Nat.sub_add_cancel hk]]
-  exact le_trans (le_of_eq (by ring)) he
 
 theorem round_maclaurin (hθ : Angle θ) (hk : 1 ≤ k) (hkn : k ≤ n)
     (h : CapillarySurface θ Γ K ν) (hq : q ∈ unitCap n θ) :

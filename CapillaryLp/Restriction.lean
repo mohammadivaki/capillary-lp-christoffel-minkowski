@@ -49,14 +49,11 @@ theorem restricted_form (hu : ContDiffAt ℝ 3 u x) (ψ : E n → ℝ) (a b c : 
 
 namespace LowerTest
 
-theorem hess_pos (h : LowerTest u ψ x a) (hu : ContDiffAt ℝ 2 u x) :
-    (Hess u x).PosDef :=
-  Hess_pos hu fun _ hb => (mul_pos h.pos (D2_w_pos _ hb)).trans_le (h.bound.self_of_nhds _)
-
 theorem principal (h : LowerTest u ψ x a) (hu : ContDiffAt ℝ 2 u x) :
     act (Hess u x) a = ψ x • act (Hess w x) a := by
   have hp : (Hess u x - ψ x • Hess w x).PosSemidef := by
-    refine psd_form ((h.hess_pos hu).isHermitian.sub ((Hess_w_pos x).smul h.pos).isHermitian)
+    refine psd_form ((isHermitian_hessianMatrix hu).sub
+      (hermitian_smul (Hess_w_pos x).isHermitian _))
       fun b => ?_
     rw [form_sub,form_Hess hu,form_smul,form_Hess (w_cd2 x)]
     exact sub_nonneg.mpr (h.bound.self_of_nhds b)

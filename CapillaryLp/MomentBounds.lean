@@ -1,4 +1,5 @@
 import CapillaryLp.MomentYoung
+import CapillaryLp.DiskIntegralUpper
 
 /-! # Uniform bounds for the moments in Lemma 3.1, including q = 1 -/
 noncomputable section
@@ -45,33 +46,6 @@ variable {α β M : ℝ}
 
 variable {A B C X Y d : ℝ}
 
-def powerBound (k : ℕ) (p : ℝ) := k * (p-1) / (k+1-p:ℝ)
-
-theorem power_gap (hk : 1 ≤ k) (p : ℝ) :
-    alpha k p - (p-1) = ((k:ℝ)+1-p)/k := by
-  have hc : 0 < (k:ℝ) := by exact_mod_cast (show 0 < k by omega)
-  rw [alpha,fraction,Nat.cast_sub hk,Nat.cast_one]
-  field_simp
-  ring
-
-theorem powers (hk : 1 ≤ k) (hp : p < k+1) (hq : Q ∈ Icc 1 p) :
-    1 ≤ alpha k Q ∧ Q-1 < alpha k Q ∧ alpha k Q ≤ k ∧
-      (Q-1)/(alpha k Q - (Q-1)) ≤ powerBound k p := by
-  have hc : 0 < (k:ℝ) := by exact_mod_cast (show 0 < k by omega)
-  have he := sub_pos.mpr (hq.2.trans_lt hp)
-  have hl := sub_nonneg.mpr hq.1
-  refine ⟨le_add_of_nonneg_right (mul_nonneg (fraction_nonneg _) hl),
-    sub_pos.mp (by rw [power_gap hk]; exact div_pos he hc),?_,?_⟩
-  · have ht := mul_le_mul_of_nonneg_left (show Q-1 ≤ k by linarith) (fraction_nonneg k)
-    rw [fraction,div_mul_cancel₀ _ hc.ne',Nat.cast_sub hk,Nat.cast_one] at ht
-    unfold alpha fraction
-    rw [Nat.cast_sub hk,Nat.cast_one]
-    linarith
-  · rw [power_gap hk,div_div_eq_mul_div,mul_comm (Q-1),powerBound]
-    exact div_le_div₀ (mul_nonneg hc.le (sub_nonneg.mpr (hq.1.trans hq.2)))
-      (mul_le_mul_of_nonneg_left (sub_le_sub_right hq.2 1) hc.le)
-      (sub_pos.mpr hp) (sub_le_sub_left hq.2 _)
-
 theorem uniform_moments (hθ : Angle θ) (hk : 1 ≤ k) (hp : p < k+1) (hq : Q ∈ Icc 1 p)
     (hc : ContinuousOn σ (unitCap n θ)) (hs : ∀ q ∈ unitCap n θ, 0 < σ q)
     (hC : 1 ≤ C) (h : moment θ σ (alpha k Q) ≤ C * moment θ σ (Q-1)) :
@@ -103,23 +77,32 @@ theorem first_moment (hθ : Angle θ) (hc : ContinuousOn σ (unitCap n θ))
     (integrable_on_cap hθ hf),setIntegral_const,smul_eq_mul,mul_one] at he
   exact he
 
+theorem moment_chart (hθ : Acute θ)
+    (hu : EqOn (support u) (pull θ σ) (disk n (Real.tan θ))) (a : ℝ) :
+    moment θ σ a = supportMoment (Real.tan θ) u a := by
+  rw [moment,capIntegral_chart hθ]
+  refine setIntegral_congr_fun measurableSet_closedBall fun x hx => ?_
+  rw [hu hx]
+  rfl
+
 theorem uniform_first (hθ : Acute θ) (hk : 1 ≤ k) (hkn : k ≤ n) (hp : p < k+1)
     (hl : 0 < l) (H : ℝ) :
     ∃ B : ℝ, ∀ (Γ : Set (E (n+1))) K ν Φ Q,
       PrescribedCap θ k Q Φ Γ K ν → BoundedOnCap θ l H Φ → Q ∈ Icc 1 p →
       capIntegral θ (capSupport θ Γ ν) ≤ B := by
   let C := max 1 (momentFactor n k l H)
-  refine ⟨capMass n θ + C * (capMass n θ * C ^ powerBound k p),?_⟩
+  let Y := sphericalMass n (Real.tan θ)
+  refine ⟨max 1 (C * (Y * C ^ powerBound k p)) * max 1 Y,?_⟩
   intro Γ K ν Φ Q h hΦ hq
-  have ha := of_acute hθ
-  have hc := (support_smooth h.surface ha).continuousOn
-  have hu := (moment_comparison hθ hk hkn hl h hΦ).trans
-    (mul_le_mul_of_nonneg_right (le_max_right 1 _) (moment_nonneg ha h.positive _))
-  exact (first_moment ha hc h.positive (powers hk hp hq).1).trans
-    (add_le_add_right (uniform_moments ha hk hp hq hc h.positive (le_max_left _ _) hu).2 _)
-
+  obtain ⟨u,hu,_,he,_⟩ := h.solves (by omega) hθ hkn
+  have hm := (moment_comparison hθ hk hkn hl h hΦ).trans
+    (mul_le_mul_of_nonneg_right (le_max_right 1 _)
+      (moment_nonneg (of_acute hθ) h.positive _))
+  rw [moment_chart hθ he,moment_chart hθ he] at hm
+  have hb := hu.first_moment (powers hk hp hq).1 (hu.uniform_moments hk hp hq (le_max_left _ _) hm).2
+  rw [← moment_chart hθ he,moment] at hb
+  simpa only [Real.rpow_one] using hb
 
 end Wide
 
 end CapillaryLp
-

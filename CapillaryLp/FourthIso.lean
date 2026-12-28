@@ -22,9 +22,10 @@ variable {A : E n → DualMat n} {B : E n → ℝ} {k : ℕ}
 
 theorem Background.hom_fourth (h : Background R k u) (hr : RangeCondition R α) :
     HomogeneousIso R α 2 (sigmaOperator k u) := by
-  refine ⟨h.kernel hr.pos,?_⟩
+  have hi := h.hom_second hr
+  refine ⟨hi.kernel,?_⟩
   intro f hf he
-  obtain ⟨v,hv,hv',he',hb,hl⟩ := h.solve hr f hf.down.down he
+  obtain ⟨v,hv,hv',he',hb,hl⟩ := hi.solve f hf.down.down he
   have ha := sigmaOperator_principal hr h.smooth h.even h.cap h.low h.high
   have hs := (sigmaOperator_data hr.pos h.smooth h.even k).smooth
   have hn := lt_of_le_of_lt (Nat.zero_le k) h.high

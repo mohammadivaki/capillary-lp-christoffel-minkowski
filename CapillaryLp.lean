@@ -2,7 +2,7 @@ import CapillaryLp.AFUnique
 import CapillaryLp.CapFullRank
 import CapillaryLp.DegreeContinuation
 import CapillaryLp.IntegralUpper
-import CapillaryLp.LLNCap
+import CapillaryLp.CapMain
 import CapillaryLp.PrescribedRatio
 import CapillaryLp.ReflectedHeight
 import CapillaryLp.RotationalResult

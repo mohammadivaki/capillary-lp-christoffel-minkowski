@@ -68,7 +68,7 @@ theorem test_jet (hp : ContDiffAt ℝ 2 ψ x) (a b c : E n) :
 
 structure LowerTest (u ψ : E n → ℝ) (x a : E n) : Prop where
   smooth : ContDiffAt ℝ 2 ψ x
-  pos : 0 < ψ x
+  nonneg : 0 ≤ ψ x
   unit : ‖a‖ = 1
   contact : D2 u x a a = ψ x * D2 w x a a
   bound : ∀ᶠ y in 𝓝 x, ∀ b : E n, ψ y * D2 w y b b ≤ D2 u y b b

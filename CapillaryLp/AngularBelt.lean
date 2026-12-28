@@ -76,19 +76,20 @@ theorem angleMass_finite (hi : Ioo a b ⊆ angles) (j e : ℕ) :
   rw [setLIntegral_const,one_mul] at he
   exact ne_top_of_le_ne_top (by simp) he
 
-theorem angleMass_compare (hi : Ioo a b ⊆ angles) (hk : k ≤ m) :
-    angleMass m e (Ioo a b) ≤ ENNReal.ofReal (b^k) * angleMass (m-k) e (Ioo a b) := by
+theorem angleMass_compare (hi : Ioo a b ⊆ angles) (hb : b < π/2) (hk : k ≤ m) :
+    angleMass m e (Ioo a b) ≤ ENNReal.ofReal (sin b ^ k) * angleMass (m-k) e (Ioo a b) := by
   rw [angleMass,angleMass,← lintegral_const_mul _ (density_meas _ _)]
   apply setLIntegral_mono' measurableSet_Ioo
   intro β hβ
   have hs := (angles_sin (hi hβ)).le
   have hc := (angles_cos (hi hβ)).le
-  have hb : sin β ≤ b := (sin_le (hi hβ).1.le).trans hβ.2.le
-  rw [density,density,← ENNReal.ofReal_mul (pow_nonneg (hs.trans hb) _)]
+  have hsin : sin β ≤ sin b := sin_le_sin_of_le_of_le_pi_div_two
+    (le_trans (by linarith [pi_pos]) (hi hβ).1.le) hb.le hβ.2.le
+  rw [density,density,← ENNReal.ofReal_mul (pow_nonneg (hs.trans hsin) _)]
   apply ENNReal.ofReal_le_ofReal
   calc
     _ = sin β ^ k * (sin β ^ (m-k) * cos β ^ e) := by
       rw [← mul_assoc,← pow_add,Nat.add_sub_of_le hk]
-    _ ≤ _ := mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hs hb _) (by positivity)
+    _ ≤ _ := mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hs hsin _) (by positivity)
 
 end CapillaryLp.Steiner

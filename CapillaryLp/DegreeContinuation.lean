@@ -1,7 +1,7 @@
 import CapillaryLp.FrozenOperator
 import CapillaryLp.IndexComputation
 import CapillaryLp.JetIdentities
-import CapillaryLp.CapMain
+import CapillaryLp.AFUnique
 
 /-! ## Compactness of the lower order term along the homotopy -/
 noncomputable section
@@ -555,7 +555,7 @@ theorem surface_by_degree (hk : 1 ≤ k) (hkn : k < n) (hp : 1 < p) (hpk : p < k
   obtain ⟨s,_,hw⟩ := Operators.closed_weak h.lower hkn.le hz₀ heq
   obtain ⟨u,hs,he,hu,_⟩ := hw.smooth_rep hθ hk hkn hp.le hpk hφ
   have hc := hs.surface_solution hθ (by omega) hkn.le hu he
-  exact ⟨_,hc,fun _ h' => h'.unique_even hc hθ hk hkn hp.le hpk⟩
+  exact ⟨_,hc,fun _ h' => h'.unique_af hc hθ hk hkn hp hpk⟩
 
 end CapillaryLp.DiskSpace
 

@@ -1,4 +1,5 @@
 import CapillaryLp.SmallBelt
+import CapillaryLp.SubspaceApproximation
 
 /-! # The obstruction to a horizontal Hausdorff limit -/
 noncomputable section
@@ -64,18 +65,27 @@ theorem no_horizontal_limit (h : CapBounds A k (z:V) θ) (hA : Tendsto A atTop (
   have hc' := mul_pos hc (angles_sin (show a ∈ angles from ⟨ha₀,hab.trans (hb'.trans hθ.2)⟩))
   have hw := h.positive hA isClosed_closure hs' (lt_of_lt_of_le hp (measure_mono subset_closure))
     hc' (eventually_atTop.mpr ⟨i₀,hi⟩)
-  have hr := rank_of_area_pos hs hd isClosed_closure.measurableSet hu ha' hw
-  rw [← hH] at hw
-  have hp' := subspace_area_pos hd hr isClosed_closure.measurableSet hw
-  obtain ⟨C,hC,hbnd⟩ := h.limit hA
-  have hg := ENNReal.mul_pos (ratio_pos (d:=finrank ℝ V) hr).ne' hp'.ne'
-  obtain ⟨b,⟨hb,hb'⟩,hsmall⟩ := small_power hk hθ.1
-    (ENNReal.mul_ne_top hC (measure_ne_top (angular L) (sphere 0 1))) hg
-  obtain ⟨a,ha₀,hab⟩ := exists_between hb
-  obtain ⟨δ,_,hzδ,_,ho,_,hs',_⟩ := he a b ha₀ hab hb'
-  have ht := hbnd _ (subset_closure.trans hs') ho
-  rw [← hH] at ht
-  exact hsmall.not_ge (belt_compare hd hr hzδ
-    (Ioo_subset_Ioo ha₀.le (hb'.trans hθ.2).le) hab ht)
+  have hm' : k ≤ finrank ℝ L := by
+    by_contra! hlt
+    rw [hl] at hlt
+    rw [lemma_3_7 K hlt,FunLike.coe_zero,Pi.zero_apply] at hw
+    exact lt_irrefl _ hw
+  rcases hm'.lt_or_eq with hr|hr
+  · rw [← hH] at hw
+    have hp' := subspace_area_pos hd hr isClosed_closure.measurableSet hw
+    obtain ⟨C,hC,hbnd⟩ := h.limit hA
+    have hg := ENNReal.mul_pos (ratio_pos (d:=finrank ℝ V) hr).ne' hp'.ne'
+    apply hg.not_ge
+    apply belt_limits hk hθ.1 (ENNReal.mul_ne_top hC (measure_ne_top (angular L) (sphere 0 1)))
+    intro a b ha₀ hab hb'
+    obtain ⟨δ,_,hzδ,_,ho,_,hs',_⟩ := he a b ha₀ hab hb'
+    have ht := hbnd _ (subset_closure.trans hs') ho
+    rw [← hH] at ht
+    exact belt_compare hd hr hzδ (Ioo_subset_Ioo ha₀.le (hb'.trans hθ.2).le)
+      hab (hb'.trans hθ.2) ht
+  · rw [hr] at hw
+    have ht := top_support_by_polytopes (symmetric_limit hA ha) hl hd
+    exact hw.ne' (measure_mono_null (ha'.subset_compl_right.trans
+      (compl_subset_compl.mpr ht)) Measure.measure_compl_support)
 
 end CapillaryLp.Steiner

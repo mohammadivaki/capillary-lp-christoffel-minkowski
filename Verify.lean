@@ -84,7 +84,12 @@ private partial def dependencies (env : Environment) (n : Name)
 
 private def proofPaths : List (Name × List Name) := [
   (`CapillaryLp.theorem_1_1_by_lln17, [
-    `CapillaryLp.DiskSpace.surface_by_lln,
+    `CapillaryLp.DiskSpace.exists_surface_by_lln,
+    `CapillaryLp.Wide.OnCap.unique_af,
+    `CapillaryLp.Wide.prescribed_unique_af,
+    `CapillaryLp.Solves.unique_one,
+    `CapillaryLp.Wide.AdmissibleOnCap.extend,
+    `CapillaryLp.Wide.onCap_iff,
     `CapillaryLp.DiskSpace.section_6_lln,
     `CapillaryLp.DiskSpace.LLN.continuation_from_one,
     `CapillaryLp.DiskSpace.LLN.degree_of_initial,
@@ -94,6 +99,15 @@ private def proofPaths : List (Name × List Name) := [
     `CapillaryLp.LLN.Homotopy.no_boundary_zero,
     `CapillaryLp.LLN.Homotopy.invariant,
     `CapillaryLp.LLN.Homotopy.exists_zero]),
+  (`CapillaryLp.DiskSpace.exists_surface_by_lln, [
+    `CapillaryLp.DiskSpace.section_6_lln,
+    `CapillaryLp.LLN.Computation.solution,
+    `CapillaryLp.WeakSupport.smooth_rep,
+    `CapillaryLp.Solves.surface_solution]),
+  (`CapillaryLp.DiskSpace.LLN.degree_of_initial, [
+    `CapillaryLp.Solves.unique_one,
+    `CapillaryLp.DiskSpace.FamilySystem.initial_iso,
+    `CapillaryLp.LLN.compute]),
   (`CapillaryLp.DiskSpace.LLN.continuation_from_one, [
     `CapillaryLp.DiskSpace.LLN.common_shift,
     `CapillaryLp.DiskSpace.LLN.uniform_iso,
@@ -110,7 +124,8 @@ private def proofPaths : List (Name × List Name) := [
     `CapillaryLp.DiskSpace.LLN.K_compact,
     `CapillaryLp.DiskSpace.Operators.margin_exists,
     `CapillaryLp.DiskSpace.Operators.Margin.interior,
-    `CapillaryLp.DiskSpace.FamilySystem.bijective,
+    `CapillaryLp.section_6_estimates,
+    `CapillaryLp.DiskSpace.FamilySystem.initial_iso,
     `CapillaryLp.DiskSpace.FamilySystem.has_deriv,
     `CapillaryLp.LLN.derivative_formula]),
   (`CapillaryLp.LLN.Homotopy.initial_index, [
@@ -158,7 +173,7 @@ private def proofPaths : List (Name × List Name) := [
     `CapillaryLp.Index.Reference.extend_step,
     `CapillaryLp.WeakSupport.smooth_rep,
     `CapillaryLp.DiskSpace.Level.solution]),
-  (`CapillaryLp.theorem_1_1_on_cap, [
+  (`CapillaryLp.theorem_1_1_by_continuity, [
     `CapillaryLp.Wide.AdmissibleOnCap.extend,
     `CapillaryLp.Wide.onCap_iff,
     `CapillaryLp.Wide.cap_equation_iff,
@@ -169,11 +184,86 @@ private def proofPaths : List (Name × List Name) := [
     `CapillaryLp.CapillarySurface.recover,
     `CapillaryLp.Solves.unique_one,
     `CapillaryLp.Solves.unique]),
+  (`CapillaryLp.theorem_1_1_on_cap, [
+    `CapillaryLp.theorem_1_1_by_lln17]),
   (`CapillaryLp.theorem_1_1_surface, [
-    `CapillaryLp.theorem_1_1_graph,
+    `CapillaryLp.DiskSpace.surface_by_lln,
+    `CapillaryLp.SurfaceSolution.unique_af]),
+  (`CapillaryLp.theorem_1_1_graph, [
     `CapillaryLp.theorem_1_1,
+    `CapillaryLp.graph_iff_realizes]),
+  (`CapillaryLp.theorem_1_1, [
+    `CapillaryLp.DiskSpace.surface_by_lln,
     `CapillaryLp.graph_iff_realizes,
-    `CapillaryLp.SurfaceSolution.unique]),
+    `CapillaryLp.SurfaceSolution.graph,
+    `CapillaryLp.SurfaceSolution.unique_af]),
+  (`CapillaryLp.section_6_estimates, [
+    `CapillaryLp.Wide.theorem_3_11_reflection,
+    `CapillaryLp.DataPath.radius_bound,
+    `CapillaryLp.RankEquation.cap,
+    `CapillaryLp.EK.uniform_estimate,
+    `CapillaryLp.WeakSupport.smooth_rep]),
+  (`CapillaryLp.Wide.theorem_3_11_reflection, [
+    `CapillaryLp.Wide.lemma_3_1_integral,
+    `CapillaryLp.Double.positive_height,
+    `CapillaryLp.Double.limit_contradiction,
+    `CapillaryLp.lemma_3_1_integral,
+    `CapillaryLp.Solves.moment_comparison,
+    `CapillaryLp.pairing_model,
+    `CapillaryLp.Solves.moment_holder,
+    `CapillaryLp.lemma_3_3,
+    `CapillaryLp.ratio_maximum,
+    `CapillaryLp.proposition_3_2,
+    `CapillaryLp.Steiner.no_horizontal_limit]),
+  (`CapillaryLp.Steiner.no_horizontal_limit, [
+    `CapillaryLp.Steiner.lemma_3_7,
+    `CapillaryLp.Steiner.area_vanish_by_tubes,
+    `CapillaryLp.Steiner.lemma_3_8,
+    `CapillaryLp.Steiner.top_support_by_polytopes,
+    `CapillaryLp.Steiner.lemma_3_10,
+    `CapillaryLp.Steiner.belt_compare,
+    `CapillaryLp.Steiner.belt_limits]),
+  (`CapillaryLp.DataPath.radius_bound, [
+    `CapillaryLp.DataPath.first,
+    `CapillaryLp.TraceEstimate.interior,
+    `CapillaryLp.TraceEstimate.boundary,
+    `CapillaryLp.trace_controls_hessian]),
+  (`CapillaryLp.TraceEstimate.interior, [
+    `CapillaryLp.TraceEstimate.upper,
+    `CapillaryLp.TraceEstimate.commute,
+    `CapillaryLp.TraceEstimate.lower,
+    `CapillaryLp.TraceEstimate.laplace_inequality,
+    `CapillaryLp.TraceEstimate.root_compare,
+    `CapillaryLp.TraceEstimate.second_W,
+    `CapillaryLp.TraceEstimate.centered_power,
+    `CapillaryLp.TraceEstimate.power_product,
+    `CapillaryLp.TraceEstimate.root_trace]),
+  (`CapillaryLp.TraceEstimate.boundary, [
+    `CapillaryLp.TraceEstimate.tangent_slots,
+    `CapillaryLp.TraceEstimate.rim_inequality,
+    `CapillaryLp.TraceEstimate.radial_coefficient,
+    `CapillaryLp.TraceEstimate.minor_bound,
+    `CapillaryLp.TraceEstimate.minor_maclaurin]),
+  (`CapillaryLp.RankEquation.cap, [
+    `CapillaryLp.RankEquation.viscosity_inequality,
+    `CapillaryLp.semidefinite_schur,
+    `CapillaryLp.RankEquation.strong_minimum,
+    `CapillaryLp.positive_point,
+    `CapillaryLp.RankEquation.radial_derivative_nonneg,
+    `CapillaryLp.RankEquation.parallel_null,
+    `CapillaryLp.RankEquation.hopf_contradiction,
+    `CapillaryLp.RankEquation.hopf_geodesic,
+    `CapillaryLp.RankEquation.parallel_derivative,
+    `CapillaryLp.Meridian.geodesic,
+    `CapillaryLp.Meridian.tangent_parallel]),
+  (`CapillaryLp.DiskSpace.FamilySystem.initial_iso, [
+    `CapillaryLp.DiskSpace.Background.hom_fourth,
+    `CapillaryLp.DiskSpace.linear_four,
+    `CapillaryLp.DiskSpace.Background.hom_second,
+    `CapillaryLp.DiskSpace.Background.initial_fredholm,
+    `CapillaryLp.linear_kernel,
+    `CapillaryLp.DiskSpace.compact_zeroth,
+    `CapillaryLp.LLN.compact_perturbation]),
   (`CapillaryLp.existence, [
     `CapillaryLp.interpolate_continuation,
     `CapillaryLp.DiskSpace.Continuation.all,
@@ -206,7 +296,8 @@ private def proofPaths : List (Name × List Name) := [
     `CapillaryLp.Steiner.top_support]),
   (`CapillaryLp.Steiner.lemma_3_10, [
     `CapillaryLp.Steiner.positive_span,
-    `CapillaryLp.Steiner.support_near]),
+    `CapillaryLp.Steiner.component_support_bounds,
+    `CapillaryLp.Steiner.support_near_by_symmetry]),
   (`CapillaryLp.Wide.lemma_4_1, [
     `CapillaryLp.lemma_4_1_surface]),
   (`CapillaryLp.Wide.proposition_4_2, [
@@ -230,6 +321,11 @@ private def proofPaths : List (Name × List Name) := [
     `CapillaryLp.DiskSpace.SimpleFamily.branch]),
   (`CapillaryLp.Wide.prescribed_unique_af, [
     `CapillaryLp.Wide.power_equal,
+    `CapillaryLp.Wide.key_inequalities,
+    `CapillaryLp.Wide.power_comparison,
+    `CapillaryLp.Wide.pairing_lower_bound,
+    `CapillaryLp.Wide.cross_holder,
+    `MeasureTheory.integral_mul_le_Lp_mul_Lq_of_nonneg,
     `CapillaryLp.pairing_af_even,
     `CapillaryLp.Wide.solution_scale_one,
     `CapillaryLp.Wide.support_determines]),
@@ -237,6 +333,7 @@ private def proofPaths : List (Name × List Name) := [
     `CapillaryLp.Index.Reference.Frozen.reduce,
     `CapillaryLp.Index.Reduction.index_one])]
 
+set_option maxHeartbeats 4000000 in
 run_cmd do
   let env ← getEnv
   for (n, expected) in proofPaths do
@@ -248,6 +345,26 @@ run_cmd do
         logError m!"Unknown declaration {d}"
       else unless path.contains d do
         logError m!"No dependency from {n} to {d}"
+    if [`CapillaryLp.theorem_1_1, `CapillaryLp.theorem_1_1_graph,
+        `CapillaryLp.theorem_1_1_surface, `CapillaryLp.theorem_1_1_on_cap,
+        `CapillaryLp.theorem_1_1_by_lln17].contains n then
+      for d in [`CapillaryLp.DiskSpace.exists_surface_by_lln,
+          `CapillaryLp.DiskSpace.LLN.continuation_from_one, `CapillaryLp.Wide.prescribed_unique_af,
+          `CapillaryLp.section_6_estimates, `CapillaryLp.DiskSpace.FamilySystem.initial_iso] do
+        unless path.contains d do logError m!"No dependency from {n} to {d}"
+      for d in [`CapillaryLp.growth_maximum, `CapillaryLp.uniform_height, `CapillaryLp.pole_lower,
+          `CapillaryLp.exists_maxRadius, `CapillaryLp.MaxRadius.interior, `CapillaryLp.MaxRadius.boundary,
+          `CapillaryLp.Wide.prescribed_unique, `CapillaryLp.Wide.power_equality,
+          `CapillaryLp.Wide.power_upper, `CapillaryLp.Wide.young_holder,
+          `CapillaryLp.unique_area, `CapillaryLp.Solves.unique, `CapillaryLp.pairing_young,
+          `CapillaryLp.DiskSpace.FamilySystem.bijective, `CapillaryLp.theorem_1_1_by_continuity,
+          `CapillaryLp.theorem_1_1_by_degree] do
+        if (env.find? d).isNone then throwError "Unknown declaration {d}"
+        if path.contains d then logError m!"Unexpected dependency from {n} to {d}"
+      -- The continuity proof may enter only through the construction of the initial solution.
+      let rest := dependencies env n (({} : NameSet).insert `CapillaryLp.DiskSpace.section_6_lln)
+      if rest.contains `CapillaryLp.existence then
+        logError m!"{n} uses existence outside the initial step of Section 6"
   let lln := dependencies env `CapillaryLp.DiskSpace.LLN.continuation_from_one
   for n in [`CapillaryLp.existence, `CapillaryLp.admissible_surface,
       `CapillaryLp.DiskSpace.section_6_system, `CapillaryLp.DiskSpace.Operators.Margin.unique,
@@ -260,9 +377,11 @@ run_cmd do
       `CapillaryLp.DiskSpace.section_6_system, `CapillaryLp.DiskSpace.Operators.Margin.unique] do
     if continuation.contains n then throwError "Degree continuation depends on {n}"
   logInfo m!"Traced {proofPaths.length} proofs."
+  logInfo "All four formulations use the reflection, trace, strict convexity, LLN17 and Alexandrov–Fenchel arguments."
   logInfo "Both degree arguments start from existence at q = 1."
   logInfo "The LLN17 continuation uses the proved uniform isomorphism and is independent of the affine degree argument."
 
+#print axioms CapillaryLp.theorem_1_1
 #print axioms CapillaryLp.theorem_1_1_by_lln17
 #print axioms CapillaryLp.DiskSpace.section_6_lln
 #print axioms CapillaryLp.DiskSpace.LLN.continuation_from_one

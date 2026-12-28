@@ -60,34 +60,16 @@ theorem barrier_le_one (hA : 0 < A) (r : ℝ) (c x : E n) : barrier A r c x ≤ 
 theorem barrier_factor (hu : C2 R u) (hA : 0 < A) (hr : 0 < r) (hs : ‖c‖ + r ≤ R)
     (hp : ∀ x : E n, ‖x-c‖ < r → PosAt u x) :
     ∃ t : ℝ, 0 < t ∧
-      (∀ x : E n, ‖x-c‖ ≤ r/2 → ∀ a : E n, ‖a‖ = 1 →
-        t * barrier A r c x ≤ radiusQuotient u (x,a)) ∧
-      ∀ x ∈ closedBall c r, t * (barrier A r c x + ‖gradient (barrier A r c) x‖) ≤ 1 := by
+      ∀ x : E n, ‖x-c‖ ≤ r/2 → ∀ a : E n, ‖a‖ = 1 →
+        t * barrier A r c x ≤ radiusQuotient u (x,a) := by
   have hm : closedBall c (r/2) ⊆ disk n R := ball_subset_disk (by linarith)
   obtain ⟨B,hB,hb⟩ := compact_posAt hu (isCompact_closedBall _ _) hm (by
     intro x hx
     apply hp
     rw [mem_closedBall,dist_eq_norm] at hx
     linarith)
-  have hc : ContinuousOn (fun x => barrier A r c x + ‖gradient (barrier A r c) x‖)
-      (closedBall c r) := fun y _ =>
-    ((barrier_cd A r c y).continuousAt.add (grad_reg (barrier_cd A r c y)).continuousAt.norm).continuousWithinAt
-  obtain ⟨D,hD⟩ := (isCompact_closedBall _ _).bddAbove_image hc
-  let t := min B (|D|+1)⁻¹
-  have ht : 0 < t := by unfold t; positivity
-  refine ⟨t,ht,?_,?_⟩
-  · intro x hx a ha
-    have hl := hb x (by rwa [mem_closedBall,dist_eq_norm]) a ha
-    exact (mul_le_of_le_one_right ht.le (barrier_le_one hA r c x)).trans
-      ((min_le_left _ _).trans hl)
-  · intro x hx
-    have hd : barrier A r c x + ‖gradient (barrier A r c) x‖ ≤ D := hD ⟨x,hx,rfl⟩
-    have hh : 0 < |D| + 1 := by positivity
-    calc
-      _ ≤ t * (|D|+1) := mul_le_mul_of_nonneg_left (by linarith [le_abs_self D]) ht.le
-      _ ≤ (|D|+1)⁻¹ * (|D|+1) := mul_le_mul_of_nonneg_right (min_le_right _ _) hh.le
-      _ = 1 := inv_mul_cancel₀ hh.ne'
-
+  refine ⟨B,hB,fun x hx a ha => ?_⟩
+  have hl := hb x (by rwa [mem_closedBall,dist_eq_norm]) a ha
+  exact (mul_le_of_le_one_right hB.le (barrier_le_one hA r c x)).trans hl
 
 end CapillaryLp
-

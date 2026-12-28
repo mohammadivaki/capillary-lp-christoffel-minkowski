@@ -1,3 +1,4 @@
+import CapillaryLp.AFUnique
 import CapillaryLp.LLNUniform
 
 /-! # The capillary theorem via the LLN17 construction -/
@@ -47,8 +48,8 @@ theorem section_6_lln (hk : 1 ≤ k) (hkn : k < n) (hp : 1 < p) (hpk : p < k+1)
     h₁.smooth h₁.pos h₁.even (h₁.datum hθ)
   exact LLN.continuation_from_one hk hkn hp hpk hθ hφ ha ha' hv he hs M' N' J'
 
-theorem surface_by_lln (hk : 1 ≤ k) (hkn : k < n) (hp : 1 < p) (hpk : p < k+1)
-    (hθ : Acute θ) (hφ : Admissible θ k p φ) : ∃! Γ, SurfaceSolution θ k p φ Γ := by
+theorem exists_surface_by_lln (hk : 1 ≤ k) (hkn : k < n) (hp : 1 < p) (hpk : p < k+1)
+    (hθ : Acute θ) (hφ : Admissible θ k p φ) : ∃ Γ, SurfaceSolution θ k p φ Γ := by
   obtain ⟨O,H,C,c,δ,h,hf⟩ := section_6_lln hk hkn hp hpk hθ hφ
     (by norm_num : (0:ℝ≥0) < 1/2) (by norm_num) (diskModel _ _ _ 4)
       (diskModel _ _ _ 2) (diskModel _ _ _ 3)
@@ -59,8 +60,12 @@ theorem surface_by_lln (hk : 1 ≤ k) (hkn : k < n) (hp : 1 < p) (hpk : p < k+1)
   rw [psi_end hk hp.le] at heq
   obtain ⟨s,_,hw⟩ := Operators.closed_weak h.lower hkn.le hz₀ heq
   obtain ⟨u,hs,he,hu,_⟩ := hw.smooth_rep hθ hk hkn hp.le hpk hφ
-  have hc := hs.surface_solution hθ (by omega) hkn.le hu he
-  exact ⟨_,hc,fun _ h' => h'.unique_even hc hθ hk hkn hp.le hpk⟩
+  exact ⟨_,hs.surface_solution hθ (by omega) hkn.le hu he⟩
+
+theorem surface_by_lln (hk : 1 ≤ k) (hkn : k < n) (hp : 1 < p) (hpk : p < k+1)
+    (hθ : Acute θ) (hφ : Admissible θ k p φ) : ∃! Γ, SurfaceSolution θ k p φ Γ := by
+  obtain ⟨Γ,hΓ⟩ := exists_surface_by_lln hk hkn hp hpk hθ hφ
+  exact ⟨Γ,hΓ,fun _ h => h.unique_af hΓ hθ hk hkn hp hpk⟩
 
 end CapillaryLp.DiskSpace
 
@@ -75,7 +80,8 @@ theorem theorem_1_1_by_lln17 {n k : ℕ} {p θ : ℝ} {Φ : E (n+1) → ℝ}
     (hΦ : AdmissibleOnCap θ k p Φ) : ∃! Γ, OnCap θ k p Φ Γ := by
   have hθ : Acute θ := ⟨h₀,hπ⟩
   obtain ⟨φ,hφ,he⟩ := hΦ.extend hθ
-  obtain ⟨Γ,hΓ,hu⟩ := DiskSpace.surface_by_lln hk hkn hp hpk hθ hφ
-  exact ⟨Γ,(onCap_iff hθ he).mpr hΓ,fun Λ hΛ => hu Λ ((onCap_iff hθ he).mp hΛ)⟩
+  obtain ⟨Γ,hΓ⟩ := DiskSpace.exists_surface_by_lln hk hkn hp hpk hθ hφ
+  have hs := (onCap_iff hθ he).mpr hΓ
+  exact ⟨Γ,hs,fun Λ hΛ => hΛ.unique_af hs hθ hk hkn hp hpk⟩
 
 end CapillaryLp

@@ -27,11 +27,11 @@ Lean 4 (`v4.37.0`) formalization of *Capillary L<sub>p</sub>-Christoffel–Minko
 
 ## Architecture
 
-[**Theorem 1.1**](CapillaryLp/LLNCap.lean#L72) · The proof of `theorem_1_1_by_lln17` follows the Leray–Schauder degree argument on the even Hölder spaces in §6.
+[**Theorem 1.1**](CapillaryLp/LLNCap.lean#L77) · All four formulations use the estimates in §§3–5 and the degree and uniqueness arguments in §6.
 
-- [**A priori estimates**](CapillaryLp/PrescribedHeight.lean) · The bounds on the height and support function, the [higher derivative estimates](CapillaryLp/PrescribedRegularity.lean#L80) and [strict convexity](CapillaryLp/CapFullRank.lean#L79) exclude solutions on the boundary of the [open set](CapillaryLp/AdmissibleDomain.lean#L123) in §6.
-- [**Existence by degree**](CapillaryLp/LLNCap.lean#L25) · The homotopy starts at $q=1$. The [initial index](CapillaryLp/LLNDegree.lean#L27) is $1$ or $-1$. By [homotopy invariance](CapillaryLp/LLNIndex.lean#L79), the degree is nonzero at $q=p$.
-- [**Uniqueness**](CapillaryLp/AFUnique.lean#L83) · The proof combines the Alexandrov–Fenchel inequality and Hölder’s inequality.
+- [**A priori estimates**](CapillaryLp/WeakPower.lean#L69) · The [reflection argument](CapillaryLp/ReflectedHeight.lean#L67), the [bound on the sum of the principal radii](CapillaryLp/Radii.lean#L63), the [higher derivative estimates](CapillaryLp/PrescribedRegularity.lean#L80) and [strict convexity](CapillaryLp/RankStrict.lean#L88) exclude solutions on the boundary of the [open set](CapillaryLp/AdmissibleDomain.lean#L123) in §6.
+- [**Existence by degree**](CapillaryLp/LLNCap.lean#L26) · The homotopy starts at $q=1$. The [initial index](CapillaryLp/LLNDegree.lean#L27) is $1$ or $-1$. By [homotopy invariance](CapillaryLp/LLNIndex.lean#L79), the degree is nonzero at $q=p$.
+- [**Uniqueness**](CapillaryLp/AFUnique.lean#L83) · The proof uses [Hölder’s inequality](CapillaryLp/KeyInequalities.lean#L111), equality in the Alexandrov–Fenchel inequality, evenness and homogeneity.
 
 [CapillaryLp.lean](CapillaryLp.lean) imports the project. The [project metadata](formalization.yaml) lists the main declarations.
 
@@ -42,7 +42,7 @@ The declarations below belong to the namespace `CapillaryLp`. The [proof guide](
 <details>
 <summary>§§1–2 · Main result, capillary geometry and area measures, pp. 2–10</summary>
 
-- [Theorem 1.1](CapillaryLp/LLNCap.lean#L72) · The [expanded statement](Verify.lean#L299-L337) includes the hypotheses on the datum, the translated Gauss map, the support function and both equations.
+- [Theorem 1.1](CapillaryLp/LLNCap.lean#L77) · The [expanded statement](Verify.lean#L418-L456) includes the hypotheses on the datum, the translated Gauss map, the support function and both equations.
 - [Definition 2.1](CapillaryLp/LocalSurface.lean#L44), [Definition 2.2](CapillaryLp/TranslatedGauss.lean#L41) and [Definition 2.3](CapillaryLp/WideMixed.lean#L58) · Capillary hypersurfaces, support functions and mixed volumes.
 - [Theorem 2.4 and Remark 2.5](CapillaryLp/WideParallel.lean#L92) and [Lemma 2.6](CapillaryLp/WideSteiner.lean#L37) · Parallel hypersurfaces and the local Steiner formula.
 - [Definition 2.7](CapillaryLp/AreaOnCap.lean#L72), [Remark 2.8](CapillaryLp/SurfaceBoundaryMeasure.lean#L82) and [Theorem 2.9](CapillaryLp/GraphTheorem.lean#L70) · Area measures and estimates for convex graphs.
@@ -54,9 +54,9 @@ The declarations below belong to the namespace `CapillaryLp`. The [proof guide](
 
 - [Lemma 3.1](CapillaryLp/IntegralUpper.lean#L80), [Proposition 3.2](CapillaryLp/PrescribedRatio.lean#L81) and [Lemma 3.3](CapillaryLp/PrescribedHeight.lean#L55) · Upper and lower bounds for the maximum of the support function.
 - [Theorem 3.4](CapillaryLp/RotationalResult.lean#L44) · A quadratic barrier bounds the height for rotationally symmetric hypersurfaces.
-- [Theorem 3.5](CapillaryLp/LiftingFormula.lean#L46), [Lemma 3.6](CapillaryLp/BeltFormula.lean#L51) and [Lemma 3.7](CapillaryLp/SubspaceSupport.lean#L28) · Area measures of convex sets in a proper subspace and the measure of a spherical belt.
-- [Lemma 3.8](CapillaryLp/SphericalMeasure.lean#L66), [Corollary 3.9](CapillaryLp/SubspaceSupport.lean#L52) and [Lemma 3.10](CapillaryLp/BeltSupport.lean#L57) · The formula for polytopes, the support of the area measure and a lower bound for the support function on a closed belt.
-- [Theorem 3.11](CapillaryLp/ReflectedHeight.lean#L66) · The reflection argument yields lower bounds for the height and support function of even hypersurfaces.
+- [Theorem 3.5](CapillaryLp/LiftingFormula.lean#L46), [Lemma 3.6](CapillaryLp/BeltFormula.lean#L51) and [Lemma 3.7](CapillaryLp/SubspaceSupport.lean#L23) · Area measures of convex sets in a proper subspace and the measure of a spherical belt.
+- [Lemma 3.8](CapillaryLp/SphericalMeasure.lean#L66), [Corollary 3.9](CapillaryLp/SubspaceSupport.lean#L47) and [Lemma 3.10](CapillaryLp/BeltSupport.lean#L114) · The formula for polytopes, the support of the area measure and a lower bound for the support function on a closed belt.
+- [Theorem 3.11](CapillaryLp/ReflectedHeight.lean#L67) · The reflection argument yields lower bounds for the height and support function of even hypersurfaces.
 - [Lemma 4.1](CapillaryLp/PrescribedRegularity.lean#L62) and [Proposition 4.2](CapillaryLp/PrescribedRegularity.lean#L80) · Bounds for the sum of the principal radii and for higher derivatives.
 - [Theorem 5.1](CapillaryLp/CapFullRank.lean#L79) · Strict convexity up to the boundary.
 
@@ -65,10 +65,10 @@ The declarations below belong to the namespace `CapillaryLp`. The [proof guide](
 <details>
 <summary>§6 · Existence, linearization and uniqueness, pp. 23–25</summary>
 
-- [Degree construction, p. 24](CapillaryLp/LLNCap.lean#L38) · For $1\leq q\leq p$, the datum is $\psi_q=\phi^{(q+k-1)/(p+k-1)}$. The [construction of Li, Liu and Nguyen](CapillaryLp/LLNFormula.lean#L39) reduces the boundary value problem to finding a zero of $s\mapsto s+K(q,s)$, where $K$ is the [compact map](CapillaryLp/LLNReduction.lean#L21).
+- [Degree construction, p. 24](CapillaryLp/LLNCap.lean#L39) · For $1\leq q\leq p$, the datum is $\psi_q=\phi^{(q+k-1)/(p+k-1)}$. The [construction of Li, Liu and Nguyen](CapillaryLp/LLNFormula.lean#L39) reduces the boundary value problem to finding a zero of $s\mapsto s+K(q,s)$, where $K$ is the [compact map](CapillaryLp/LLNReduction.lean#L21).
 - [Lemma 6.1](CapillaryLp/FrechetResult.lean#L48) · The initial linearization is an isomorphism on the even spaces for $m\in\{2,4\}$.
-- [Uniqueness, pp. 24–25](CapillaryLp/AFUnique.lean#L83) · The [two integral inequalities](CapillaryLp/KeyInequalities.lean#L92) and the [equality case](CapillaryLp/WideEquality.lean#L66) imply uniqueness.
-- The [proof by continuity](CapillaryLp/CapMain.lean#L84) and the [degree argument in the affine chart](CapillaryLp/DegreeContinuation.lean#L567) are additional proofs. The affine argument uses a different normalization.
+- [Uniqueness, pp. 24–25](CapillaryLp/AFUnique.lean#L83) · The [two integral inequalities](CapillaryLp/KeyInequalities.lean#L156) and the [equality case](CapillaryLp/WideEquality.lean#L66) imply uniqueness.
+- The [proof by continuity](CapillaryLp/OnCap.lean#L84) and the [degree argument in the affine chart](CapillaryLp/DegreeContinuation.lean#L567) are additional proofs. The affine argument uses a different normalization.
 
 </details>
 
@@ -93,15 +93,16 @@ With [elan](https://github.com/leanprover/elan) installed, run the following com
 
 The [toolchain](lean-toolchain) selects Lean 4.37.0. The [manifest](lake-manifest.json) pins [PaperLib](https://github.com/google-deepmind/formal-papers), [TauCeti](https://github.com/TauCetiProject/TauCeti) and [mathlib](https://github.com/leanprover-community/mathlib4).
 
-[Verify.lean](Verify.lean) checks all 7,583 declaration entries in 594 modules, traces 24 proofs and checks 73 declaration references in [formalization.yaml](formalization.yaml). No proof contains `sorry` or `admit`. There are no custom axioms. The only axiom dependencies are `propext`, `Classical.choice` and `Quot.sound`.
+[Verify.lean](Verify.lean) checks all 7,884 declaration entries in 616 modules, traces 37 proofs and checks 106 declaration references in [formalization.yaml](formalization.yaml). No proof contains `sorry` or `admit`. There are no custom axioms. The only axiom dependencies are `propext`, `Classical.choice` and `Quot.sound`.
 
-[Replay.lean](Replay.lean) rechecks 7,563 distinct declarations in the Lean kernel over the external imports. The remaining entries consist of 12 identical repetitions and 8 compiler-generated runtime implementations. The axiom audit includes the runtime implementations. See the [verification transcript](VERIFICATION.txt) and [checksums](SHA256SUMS).
+[Replay.lean](Replay.lean) rechecks 7,864 distinct declarations in the Lean kernel over the external imports. The remaining entries consist of 12 identical repetitions and 8 compiler-generated runtime implementations. The axiom audit includes the runtime implementations. See the [verification transcript](VERIFICATION.txt) and [checksums](SHA256SUMS).
 
 <details>
 <summary>Inspect the theorem statements and axioms in Lean</summary>
 
 `import CapillaryLp`<br>
 `open CapillaryLp`<br>
+`#check theorem_1_1`<br>
 `#check theorem_1_1_by_lln17`<br>
 `#check DiskSpace.section_6_lln`<br>
 `#check DiskSpace.LLN.continuation_from_one`<br>

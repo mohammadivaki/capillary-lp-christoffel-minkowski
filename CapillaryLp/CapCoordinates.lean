@@ -1,5 +1,5 @@
 import CapillaryLp.ModelWeight
-import CapillaryLp.SurfaceResult
+import CapillaryLp.SurfaceSolution
 
 /-! # The affine coordinates on the translated spherical cap -/
 noncomputable section

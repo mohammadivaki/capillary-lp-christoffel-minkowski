@@ -1,6 +1,6 @@
 import CapillaryLp.EndpointUnique
 import CapillaryLp.PowerFamily
-import CapillaryLp.SurfaceResult
+import CapillaryLp.SurfaceSolution
 
 /-! # The unique even solution along the prescribed family of Section 6 -/
 noncomputable section

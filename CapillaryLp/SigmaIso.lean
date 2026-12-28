@@ -1,6 +1,7 @@
 import CapillaryLp.SigmaOperator
 import CapillaryLp.HomogeneousIso
 import CapillaryLp.LinearIso
+import CapillaryLp.LLNCompactValue
 
 /-! # The second-order isomorphism -/
 noncomputable section
@@ -44,6 +45,45 @@ theorem kernel (h : Background R k u) (hR : 0 < R)
   rw [zero_mul,zero_mul,sub_zero,mixedVariation,Hess_model]
   exact (mul_eq_zero.mp hh).resolve_left (sigmaFactor_pos h.high.le _).ne'
 
+/-- Shift the interior linearization by a positive multiple of σₖ/u
+on the even subspace with homogeneous Robin data. -/
+theorem initial_fredholm (h : Background R k u) (hr : RangeCondition R α)
+    {U W : Solution n R α} (hu : Strict U) (hw : Strict W)
+    (hU : EqOn (lift U) u (disk n R)) (hW : EqOn (lift W) (model R) (disk n R)) :
+    (derivative k ((0,W),U)).IsInvertible := by
+  let d : ℝ := k/2
+  have hk : (0:ℝ) < k := by exact_mod_cast (show 0 < k from h.low)
+  have hi : RegularInput k ((d,W),U) := ⟨hu,hw,by change 0 ≤ d; unfold d; positivity,
+    by change d < k; exact half_lt_self hk⟩
+  have hh : Smooth R (fun x => u x ^ d) :=
+    fun x hx => (h.smooth x hx).rpow_const_of_ne (h.pos x hx).ne'
+  obtain ⟨A,hA⟩ := (HolderModel.build n R α 0 ℝ).multiply hr hh
+    (fun x hx => Real.rpow_pos_of_pos (h.pos x hx) _) (fun x hx => by rw [h.even x hx])
+  let B : Solution n R α →L[ℝ] Target n R α :=
+    A.toContinuousLinearMap ∘L derivative k ((d,W),U)
+  have hb : B.IsInvertible := ContinuousLinearMap.isInvertible_iff_bijective.mpr
+    (A.bijective.comp (derivative_bijective hr.pos hr.low hr.high h.low h.high hi))
+  have hi₀ : RegularInput k ((0,W),U) := ⟨hu,hw,le_rfl,hk⟩
+  refine CapillaryLp.LLN.compact_perturbation hb ?_ (hi₀.inj hr.pos h.low h.high)
+  let f (x : E n) := -d * (md k (Hess u x) (Hess w x) / u x)
+  have hf : Smooth R f := by
+    have hs : Smooth R (w (n:=n)) := fun _ _ => w_smooth.contDiffAt
+    exact fun x hx => contDiffAt_const.mul ((md_cd (h.smooth.hessian _ hx)
+      (hs.hessian _ hx) k).div (h.smooth _ hx) (h.pos x hx).ne')
+  apply compact_zeroth hr _ hf
+  intro v x hx
+  have ha : raw (B v).val x = u x ^ d * raw (derivative k ((d,W),U) v).val x := hA _ hx
+  change raw ((B v).val - (derivative k ((0,W),U) v).val) x = _
+  rw [raw_apply _ hx,HolderSpace.sub_apply,← raw_apply _ hx,ha,
+    derivative_raw hr.pos h.high.le hi.left.pos _ hx,derivative_apply hr.pos h.high.le hi₀.left.pos]
+  simp only [variation,neg_zero,Real.rpow_zero,one_mul,zero_mul,sub_zero,mixedHess,
+    hU hx,disk_Hess_eq hr.pos hu.cap.reg h.cap.reg hU hx,
+    disk_Hess_eq hr.pos hw.cap.reg (model_cap n R).reg hW hx,Hess_model]
+  rw [← mul_assoc,← Real.rpow_add (h.pos _ hx),add_neg_cancel,Real.rpow_zero]
+  unfold f
+  ring
+
+
 theorem solve (h : Background R k u) (hr : RangeCondition R α)
     (f : E n → ℝ) (hf : Regular R α 0 f) (he : EvenOn R f) :
     ∃ v, C2 R v ∧ Regular R α 2 v ∧ EvenOn R v ∧ Robin R v ∧
@@ -62,7 +102,8 @@ theorem solve (h : Background R k u) (hr : RangeCondition R α)
       (fun x _ => (sigmaFactor_pos h.high.le x).ne')
   have he' : EvenOn R g := fun x hx => by simp [g,he _ hx,sigmaFactor]
   obtain ⟨K,hK⟩ := hg.holds
-  obtain ⟨v,hv⟩ := derivative_surjective hr.pos hr.low hr.high h.low h.high hI
+  have hi := h.initial_fredholm hr hu hw hU hW
+  obtain ⟨v,hv⟩ := (ContinuousLinearMap.isInvertible_iff_bijective.mp hi).2
     (datum α (hg.cont hr.low) hK he')
   refine ⟨lift v,lift_c2 hr.pos _,Regular.of_hess (m:=0) hr.high.le (lift_c2 hr.pos _)
     (D2_holds hr.pos v),lift_even v,lift_robin hr.pos v,?_⟩

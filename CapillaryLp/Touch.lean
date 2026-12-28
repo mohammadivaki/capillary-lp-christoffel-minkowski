@@ -55,16 +55,56 @@ theorem cos_lt_one (hθ : Acute θ) : Real.cos θ < 1 := by
   rw [model_angle hθ.cos_pos] at he
   simpa [w_formula,sub_pos] using he
 
-theorem ratio_touch (hR : 0 < R) (hu : Cap R u) (hp : Positive R u) (hk : k ≤ n) :
+/-- The quotient has a stationary maximum even on the rim, by Proposition 3.2. -/
+theorem ratio_maximum (hR : 0 < R) (hu : Cap R u) (hx : x ∈ disk n R)
+    (hm : IsMaxOn (ratio R u) (disk n R) x)
+    (hn : ∀ y, ‖y‖ = R → fderiv ℝ (ratio R u) y (mu R y) = 0) :
+    fderiv ℝ (ratio R u) x = 0 ∧ ∀ a, covHess (ratio R u) x a a ≤ 0 := by
+  have hd := ratio_cd2 hR (hu.reg _ hx)
+  have he : ∀ y ∈ disk n R, (-ratio R u) x ≤ (-ratio R u) y :=
+    fun _ hy => neg_le_neg (hm hy)
+  have hb (hy : ‖x‖ = R) : 0 ≤ fderiv ℝ (-ratio R u) x x := by
+    have hh := hn x hy
+    rw [mu,map_smul,smul_eq_mul] at hh
+    have hw := w_pos x
+    have hh' := (mul_eq_zero.mp hh).resolve_left (by positivity)
+    rw [fderiv_neg]
+    simp [hh']
+  have hf := min_stationary hR (cd2_diff hd).neg hx he hb
+  have hf' : fderiv ℝ (ratio R u) x = 0 := by simpa only [fderiv_neg,neg_eq_zero] using hf
+  refine ⟨hf',fun a => ?_⟩
+  have hh := min_second hR hd.neg hx hf he a
+  change 0 ≤ D2 (-ratio R u) x a a at hh
+  rw [← neg_one_smul ℝ (ratio R u),D2_smul hd,neg_one_smul] at hh
+  simpa [covHess,hf'] using hh
+
+theorem ratio_touch (hR : 0 < R) (hu : Cap R u) (hp : Positive R u) (hk : k ≤ n)
+    (hn : ∀ y, ‖y‖ = R → fderiv ℝ (ratio R u) y (mu R y) = 0 :=
+      fun _ hy => ratio_neumann hR hu hy) :
     ∃ x ∈ disk n R, 0 < ratio R u x ∧ sigma k u x ≤ (n.choose k:ℝ) * ratio R u x^k := by
   have hc : ContinuousOn (ratio R u) (disk n R) :=
     fun _ hx => (ratio_cd2 hR (hu.reg _ hx)).continuousAt.continuousWithinAt
   obtain ⟨x,hx,hm⟩ := (disk_compact n R).exists_isMaxOn ⟨_,zero_mem_disk n hR.le⟩ hc
   have ht : 0 < ratio R u x := div_pos (support_pos hp _ hx) (ell_pos hR _)
-  refine ⟨x,hx,ht,model_contact hR hu hk ht hx ?_ ?_⟩
-  · intro y hy
-    exact (div_le_iff₀ (model_pos hR y)).mp (by rw [← ratio_eq]; exact hm hy)
-  · rw [ratio_eq,div_mul_cancel₀ _ (model_pos hR x).ne']
+  obtain ⟨hd,hh⟩ := ratio_maximum hR hu hx hm hn
+  have he (a : E n) : tau (support u) x a a ≤ ratio R u x * metric x a a := by
+    have hf := tau_mul (ratio_cd2 hR (hu.reg _ hx)) (ell_cd2 R x) a a
+    rw [ratio_mul hR,tau_ell,hd] at hf
+    simp at hf
+    rw [hf]
+    exact add_le_of_nonpos_left (mul_nonpos_of_nonneg_of_nonpos (ell_pos hR _).le (hh _))
+  have hs : (ratio R u x • Hess w x - Hess u x).PosSemidef := by
+    refine psd_form (((Hess_w_pos x).smul ht).isHermitian.sub
+      (hu.Hess_posDef hx).isHermitian) fun a => ?_
+    have hf := he a
+    rw [tau_support (hu.reg _ hx),metric_eq,← mul_div_assoc,div_le_div_iff_of_pos_right (w_pos x)] at hf
+    rw [form_sub,form_smul,form_Hess (w_cd2 x),form_Hess (hu.reg _ hx)]
+    exact sub_nonneg.mpr hf
+  have hl := md_mono_left (hu.Hess_posDef hx).posSemidef (Hess_w_pos x).posSemidef hs k
+  rw [md_smul _ hk,md_self] at hl
+  refine ⟨x,hx,ht,?_⟩
+  rw [sigma,div_le_iff₀ (Hess_w_pos x).det_pos,mul_assoc]
+  exact mul_le_mul_of_nonneg_left hl (by positivity)
 
 theorem lemma_3_3 (hθ : Acute θ) (hk : k ≤ n) (hpk : p < k+1)
     (hl : 0 < l) (hl' : l ≤ 1) (hq : q ≤ p) (hu : Solves (Real.tan θ) k q φ u)
@@ -73,6 +113,7 @@ theorem lemma_3_3 (hθ : Acute θ) (hk : k ≤ n) (hpk : p < k+1)
       (l / (n.choose k:ℝ)) ^ (1 / (k+1-p:ℝ)) *
         (1 - Real.cos θ) ^ ((k:ℝ) / (k+1-p:ℝ)) ≤ support u x := by
   obtain ⟨x,hx,ht,hσ⟩ := ratio_touch hθ.tan_pos hu.cap hu.pos hk
+    (proposition_3_2 hu hθ.tan_pos hk).2
   let c := 1 - Real.cos θ
   let C := (n.choose k:ℝ)
   let d := l / C * c^k

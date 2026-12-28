@@ -1,4 +1,5 @@
 import CapillaryLp.Noncollapse
+import CapillaryLp.ReflectedSequence
 import CapillaryLp.Family
 
 /-! # Bounds for a compact path of data -/
@@ -52,11 +53,16 @@ theorem DataPath.first (h : DataPath R p S Q Φ) (hR : 0 < R)
     ∃ δ M : ℝ, 0 < δ ∧ 1 ≤ M ∧ ∀ t ∈ S, ∀ u, Solves R k (Q t) (Φ t) u → EvenOn R u →
       Between R δ M u ∧ ∀ x ∈ disk n R, ‖gradient u x‖ ≤ M/R := by
   obtain ⟨l,H,hl,hH,hb⟩ := h.bounds
-  obtain ⟨δ,M,hδ,hm,hc⟩ := uniform_height (by omega) hR hk hkn hp hl hH
-  refine ⟨δ,M,hδ,hm,?_⟩
+  obtain ⟨M,hm,hc⟩ := lemma_3_1_integral hR hk hkn hp hl H
+  have ha : Acute (Real.arctan R) := ⟨Real.arctan_pos.mpr hR,Real.arctan_lt_pi_div_two R⟩
+  have hh := Double.positive_height ha hk hkn hp hl hH
+  rw [Real.tan_arctan] at hh
+  obtain ⟨δ,hδ,hd⟩ := hh
+  refine ⟨δ,M,hδ,hm.le,?_⟩
   intro t ht u hu he
-  obtain ⟨h0,h1,h2⟩ := hc u (Φ t) (Q t) hu (hb t ht) (h.range t ht).1 (h.range t ht).2
-  exact ⟨fun x hx => ⟨h0.trans (hu.cap.pole_min he hx),h1 x hx⟩,h2⟩
+  have h0 := hd u _ _ hu he (hb t ht) (h.range t ht)
+  have h1 := hc u _ _ hu (hb t ht) (h.range t ht)
+  exact ⟨fun x hx => ⟨h0.trans (hu.cap.pole_min he hx),h1 x hx⟩,
+    fun _ hx => (le_div_iff₀ hR).mpr (hu.cap.grad_bound (by omega) hR h1 hx)⟩
 
 end CapillaryLp
-

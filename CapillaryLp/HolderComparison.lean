@@ -64,15 +64,18 @@ theorem power_comparison (hp : 1 < p) (hpk : p < k+1) (hx : 0 < X) (hy : 0 < Y)
     (h : X^((k:ℝ)/(k+1)) * Y^(1/((k:ℝ)+1)) ≤ Y^(1/p) * X^((p-1)/p)) :
     X ≤ Y := by
   have hp' := zero_lt_one.trans hp
-  have hc : 0 < 1/p - 1/((k:ℝ)+1) := sub_pos.mpr (one_div_lt_one_div_of_lt hp' hpk)
-  by_contra! hxy
-  have hh := Real.rpow_lt_rpow hy.le hxy hc
-  have h₁ : 1/p - 1/((k:ℝ)+1) + (p-1)/p = (k:ℝ)/(k+1) := by field_simp; ring
-  have he := mul_lt_mul_of_pos_right hh
-    (mul_pos (Real.rpow_pos_of_pos hy (1/((k:ℝ)+1))) (Real.rpow_pos_of_pos hx ((p-1)/p)))
-  rw [← mul_assoc,← Real.rpow_add hy,sub_add_cancel, mul_left_comm (X^_),
-    ← Real.rpow_add hx,h₁,mul_comm (Y^_)] at he
-  exact he.not_ge (by rwa [mul_comm (Y^(1/p)),mul_comm (X^((k:ℝ)/(k+1)))] at h)
+  have hd : (p-k-1)/(p*(k+1)) < 0 :=
+    div_neg_of_neg_of_pos (by linarith) (by positivity)
+  apply (Real.rpow_le_rpow_iff_of_neg hy hx hd).mp
+  have hy' : (p-k-1)/(p*(k+1)) = 1/((k:ℝ)+1) - 1/p := by field_simp; ring
+  have hx' : (p-k-1)/(p*(k+1)) = (p-1)/p - (k:ℝ)/(k+1) := by field_simp; ring
+  calc
+    Y ^ ((p-k-1)/(p*(k+1))) = Y ^ (1/((k:ℝ)+1)) / Y ^ (1/p) := by
+      rw [hy',Real.rpow_sub hy]
+    _ ≤ X ^ ((p-1)/p) / X ^ ((k:ℝ)/(k+1)) := by
+      rw [div_le_div_iff₀ (by positivity) (by positivity),mul_comm,mul_comm (X^((p-1)/p))]
+      exact h
+    _ = X ^ ((p-k-1)/(p*(k+1))) := by rw [hx',Real.rpow_sub hx]
 
 theorem power_equality (hp : 1 < p) (hk : k ≤ n)
     (hu : Solves R k p φ u) (hv : Solves R k p φ v) (hR : 0 < R)

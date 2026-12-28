@@ -1,4 +1,3 @@
-import CapillaryLp.RankQuotient
 import CapillaryLp.RankShift
 
 /-! # Comparison of the least radius with the exponential barrier -/
@@ -16,35 +15,28 @@ open scoped Matrix.Norms.Elementwise
 
 variable {c a b : E n} {r A C : ℝ} {k : ℕ} {d : ℝ} {f ψ : E n → ℝ}
 
-theorem quotient_lower {s : ℝ} (h : ∀ a : E n, ‖a‖ = 1 → s ≤ radiusQuotient u (x,a))
-    (b : E n) : s * D2 w x b b ≤ D2 u x b b := by
-  by_cases hb : b = 0
-  · simp [hb]
-  have hl := h (‖b‖⁻¹ • b) (by simp [hb])
-  have he := (le_div_iff₀ (D2_w_pos x (smul_ne_zero (inv_ne_zero (norm_ne_zero_iff.mpr hb)) hb))).mp hl
-  simp at he
-  have hp := norm_pos_iff.mpr hb
-  field_simp at he
-  exact he
-
 def gap (t : ℝ) (u v : E n → ℝ) (p : E n × E n) := radiusQuotient u p - t * v p.1
 
-theorem lowerTest_of_min {t : ℝ} (hv : ContDiffAt ℝ 2 v x) (hp : PosAt u x)
-    (hx : ‖x-c‖ < r) (ha : ‖a‖ = 1)
+theorem RankEquation.contact_of_min (h : RankEquation R k d f u) {t : ℝ}
+    (hs : ‖c‖ + r ≤ R) (hx : ‖x-c‖ < r) (ha : ‖a‖ = 1)
     (hm : IsMinOn (gap t u v) (closedBall c r ×ˢ sphere (0:E n) 1) (x,a)) :
-    LowerTest u (offset t (gap t u v (x,a)) v) x a := by
-  have he : offset t (gap t u v (x,a)) v x = radiusQuotient u (x,a) := by
-    change t * v x + (radiusQuotient u (x,a) - t * v x) = _
-    ring
-  refine ⟨offset_cd hv _ _,he.symm ▸ hp.quotient_pos ha,ha,?_,?_⟩
-  · rw [he,radiusQuotient,div_mul_cancel₀ _ (D2_w_pos x (unit_ne ha)).ne']
-  · filter_upwards [closedBall_mem_nhds_of_mem (show x ∈ ball c r by
-      rwa [mem_ball,dist_eq_norm])] with y hy
-    refine quotient_lower ?_
+    offset t (gap t u v (x,a)) v x = leastRadius u x ∧
+    ∀ᶠ y in 𝓝 x, offset t (gap t u v (x,a)) v y ≤ leastRadius u y := by
+  have hb : ∀ᶠ y in 𝓝 x, offset t (gap t u v (x,a)) v y ≤ leastRadius u y := by
+    filter_upwards [closedBall_mem_nhds_of_mem (show x ∈ ball c r by
+        rwa [mem_ball,dist_eq_norm])] with y hy
+    refine (h.leastRadius_lower (ball_subset_disk hs hy)).mpr (quotient_lower ?_)
     intro b hb
     have hl := @hm (y,b) ⟨hy,mem_sphere_zero_iff_norm.mpr hb⟩
     change t * v y + gap t u v (x,a) ≤ radiusQuotient u (y,b)
-    exact (le_sub_iff_add_le'.mp hl)
+    exact le_sub_iff_add_le'.mp hl
+  refine ⟨le_antisymm hb.self_of_nhds ?_,hb⟩
+  have he : offset t (gap t u v (x,a)) v x = radiusQuotient u (x,a) := by
+    change t * v x + (radiusQuotient u (x,a) - t * v x) = _
+    ring
+  rw [he]
+  exact h.leastRadius_le_quotient (ball_subset_disk hs
+    (by rw [mem_closedBall,dist_eq_norm]; exact hx.le)) (unit_ne ha)
 
 theorem RankEquation.compare_barrier (h : RankEquation R k d f u)
     (hr : 0 < r) (hs : ‖c‖ + r ≤ R)
@@ -52,9 +44,9 @@ theorem RankEquation.compare_barrier (h : RankEquation R k d f u)
     ∃ A t : ℝ, 0 < A ∧ 0 < t ∧ ∀ x ∈ closedBall c r, ∀ b : E n,
       t * barrier A r c x * D2 w x b b ≤ D2 u x b b := by
   have hc := h.reg.c3.c2
-  obtain ⟨C,hC,hb⟩ := h.test_bound
+  obtain ⟨C,hC,hb⟩ := h.viscosity_inequality
   obtain ⟨A,hA,hB⟩ := h.barrier_exists hC hr (ball_subset_disk hs)
-  obtain ⟨t,ht,hi,hg⟩ := barrier_factor hc hA hr hs hp
+  obtain ⟨t,ht,hi⟩ := barrier_factor hc hA hr hs hp
   refine ⟨A,t,hA,ht,?_⟩
   intro y hy
   apply quotient_lower
@@ -79,10 +71,10 @@ theorem RankEquation.compare_barrier (h : RankEquation R k d f u)
     exact div_nonneg (h.convex.nn _ (ball_subset_disk hs hx.1) _) (D2_w_pos _ (unit_ne ha)).le
   rcases le_total ‖x-c‖ (r/2) with h1|h1
   · exact hi _ h1 a ha
-  have hd := lowerTest_of_min (barrier_cd A r c x) (hp x hl) hl ha hm
+  have hd := h.contact_of_min hs hl ha hm
   have hxR := (shift_norm x c).trans_lt ((add_lt_add_right hl _).trans_le hs)
   by_contra! hneg
-  exact hB.no_test hC ht (sub_nonpos.mpr hneg.le) hxR h1 hx' (hg x hx.1) hb hd
+  exact hB.no_test hC ht (sub_nonpos.mpr hneg.le) hxR h1 hx' hb hd
 
 
 end CapillaryLp

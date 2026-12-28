@@ -1,6 +1,5 @@
-import CapillaryLp.RankHopf
+import CapillaryLp.RankGeodesic
 import CapillaryLp.RankSingular
-import CapillaryLp.RankRim
 import CapillaryLp.RankStart
 
 /-! # Strict convexity on the closed ball -/
@@ -39,13 +38,31 @@ theorem positive_near (h : RankEquation R k d f u) (hp : PosAt u c)
   have hh := h.hopf hr hs.le hball rfl (unit_ne ha) ha'
   exact hh.ne (h.convex.interior_null ((shift_norm x c).trans_lt hs) ha' _)
 
-theorem interior (h : RankEquation R k d f u) (hx : ‖x‖ < R) : PosAt u x := by
+theorem leastRadius_zero_iff (h : RankEquation R k d f u) (hx : x ∈ disk n R) :
+    leastRadius u x = 0 ↔ ¬ PosAt u x := by
+  constructor
+  · intro hz hp
+    obtain ⟨B,hB,hb⟩ := compact_posAt h.reg.c3.c2 isCompact_singleton
+      (singleton_subset_iff.mpr hx) (by rintro _ rfl; exact hp)
+    have hl : B ≤ leastRadius u x := (h.leastRadius_lower hx).mpr (quotient_lower (hb x rfl))
+    exact hB.not_ge (hl.trans_eq hz)
+  · intro hn
+    obtain ⟨a,ha,h₀⟩ := h.convex.null_of_not_pos hx hn
+    have hl := h.leastRadius_le_quotient hx (unit_ne ha)
+    have hu : 0 ≤ leastRadius u x := (h.leastRadius_lower hx).mpr (by
+      simpa only [zero_mul] using h.convex.nn x hx)
+    exact le_antisymm (by simpa [radiusQuotient,h₀] using hl) hu
+
+/-- The strong minimum principle for the least principal radius. -/
+theorem strong_minimum (h : RankEquation R k d f u) (hx : ‖x‖ < R)
+    (hz : leastRadius u x = 0) (hy : ‖y‖ < R) : leastRadius u y = 0 := by
+  have h₀ := (h.leastRadius_zero_iff (mem_disk.mpr hx.le)).mp hz
+  apply (h.leastRadius_zero_iff (mem_disk.mpr hy.le)).mpr
+  intro hp
   let V := (singularSet R u)ᶜ
   have ho : IsOpen V := h.convex.singular_compact.isClosed.isOpen_compl
   have hn : (ball (0:E n) R ∩ V).Nonempty := by
-    obtain ⟨y,hy,hp⟩ := positive_point h.radius h.reg.c3.c2 h.pos h.convex.robin
-    exact ⟨y,by simpa [mem_ball],fun hh => hh.2 (posAt_of_pd
-      (h.reg.c3.c2 _ (mem_disk.mpr hy.le)) hp)⟩
+    exact ⟨y,by simpa [mem_ball],fun hh => hh.2 hp⟩
   have hc : closure V ∩ ball (0:E n) R ⊆ V := by
     intro y hy
     have hi : ‖y‖ < R := by simpa [mem_ball] using hy.2
@@ -58,7 +75,15 @@ theorem interior (h : RankEquation R k d f u) (hx : ‖x‖ < R) : PosAt u x := 
     exact fun hh => hh.2 (h.positive_near h3 (by linarith))
   have hm := (convex_ball (0:E n) R).isPreconnected.subset_of_closure_inter_subset ho hn hc
     (show x ∈ ball (0:E n) R by simpa [mem_ball])
-  exact Classical.byContradiction fun hh => hm ⟨mem_disk.mpr hx.le,hh⟩
+  exact hm ⟨mem_disk.mpr hx.le,h₀⟩
+
+theorem interior (h : RankEquation R k d f u) (hx : ‖x‖ < R) : PosAt u x := by
+  by_contra hn
+  have hz := (h.leastRadius_zero_iff (mem_disk.mpr hx.le)).mpr hn
+  obtain ⟨y,hy,hp⟩ := positive_point h.radius h.reg.c3.c2 h.pos h.convex.robin
+  have hm := mem_disk.mpr hy.le
+  exact (h.leastRadius_zero_iff hm).mp (h.strong_minimum hx hz hy)
+    (posAt_of_pd (h.reg.c3.c2 _ hm) hp)
 
 theorem cap (h : RankEquation R k d f u) : Cap R u where
   reg := h.reg.c3.c2
@@ -67,12 +92,9 @@ theorem cap (h : RankEquation R k d f u) : Cap R u where
     intro x hx a ha
     rcases (mem_disk.mp hx).eq_or_lt with he|hl
     · by_contra! hf
-      obtain ⟨hr,hd⟩ := h.boundary_null he ha (le_antisymm hf (h.convex.nn x hx a))
-      have hn : x ≠ 0 := norm_pos_iff.mp (he.symm ▸ h.radius)
-      have hh := h.hopf (c := 0) h.radius (by simp) (fun y hy => h.interior (by simpa using hy))
-        (by simpa using he : ‖x-0‖ = R) hn hr
-      rw [sub_zero,hd] at hh
-      exact lt_irrefl _ hh
+      obtain ⟨e,hp,hn,hd⟩ := h.parallel_null he ha (le_antisymm hf (h.convex.nn x hx a))
+      exact h.hopf_contradiction he (fun _ hy => h.interior hy)
+        (Meridian.geodesic h.radius he) hp hn hd
     · exact h.interior hl _ ha
 
 end RankEquation

@@ -1,4 +1,5 @@
 import CapillaryLp.AmbientExpansion
+import CapillaryLp.TubeDimension
 import CapillaryLp.SphericalMeasure
 
 /-! # Vanishing and concentration in the limiting dimension -/
@@ -16,14 +17,8 @@ variable {L : Submodule ℝ V} {H : ConvexBody L} {ξ : L} {η : Lᗮ} {β : ℝ
 variable [MeasurableSpace V] [BorelSpace V] {f : V → ℝ≥0∞}
 
 
-theorem area_vanish (hs : (K : Set V) ⊆ L) (hk : finrank ℝ L < k) : areaMeasure K k = 0 := by
-  by_cases hd : k < finrank ℝ V
-  · obtain ⟨H,rfl⟩ := subspace_rep hs
-    have hc := L.finrank_add_finrank_orthogonal
-    have he : finrank ℝ Lᗮ = (finrank ℝ Lᗮ-1)+1 := by omega
-    rw [areaMeasure,ite_eq_left hd,ambient_term H he (by omega),embedded,ite_eq_left (by omega),
-      smul_zero]
-  rw [areaMeasure,ite_eq_right hd]
+theorem area_vanish (hs : (K : Set V) ⊆ L) (hk : finrank ℝ L < k) : areaMeasure K k = 0 :=
+  area_vanish_by_tubes hs hk
 
 theorem lemma_3_7 (K : ConvexBody V)
     (hk : finrank ℝ (Submodule.span ℝ (K : Set V)) < k) : areaMeasure K k = 0 :=

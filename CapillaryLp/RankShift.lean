@@ -1,4 +1,4 @@
-import CapillaryLp.BarrierChoice
+import CapillaryLp.RankViscosity
 
 /-! # The translated test function -/
 noncomputable section
@@ -41,15 +41,16 @@ theorem offset_Hess (hu : ContDiffAt ℝ 2 u x) (t m : ℝ) :
 theorem StrictBarrier.no_test {t m : ℝ} (hb : StrictBarrier k u C A r c)
     (hC : 0 ≤ C) (ht : 0 < t) (hm : m ≤ 0) (hx : ‖x‖ < R)
     (h1 : r/2 ≤ ‖x-c‖) (h2 : ‖x-c‖ ≤ r)
-    (h3 : t * (barrier A r c x + ‖gradient (barrier A r c) x‖) ≤ 1)
-    (h : TestBound R k u C) (hd : LowerTest u (offset t m (barrier A r c)) x a) : False := by
+    (h : ViscosityInequality R k u C)
+    (hd : offset t m (barrier A r c) x = leastRadius u x ∧
+      ∀ᶠ y in 𝓝 x, offset t m (barrier A r c) y ≤ leastRadius u y) : False := by
   have hc := barrier_cd A r c x
   have he : offset t m (barrier A r c) x + ‖gradient (offset t m (barrier A r c)) x‖ ≤
       t * (barrier A r c x + ‖gradient (barrier A r c) x‖) := by
     rw [offset_grad (cd2_diff hc),norm_smul,Real.norm_of_nonneg ht.le]
     change t * barrier A r c x + m + _ ≤ _
     linarith only [hm]
-  have hl := (h x hx _ _ hd (he.trans h3)).trans (mul_le_mul_of_nonneg_left he hC)
+  have hl := (h x hx _ (offset_cd hc _ _) hd.1 hd.2).trans (mul_le_mul_of_nonneg_left he hC)
   rw [offset_Hess hc,map_smul,smul_eq_mul] at hl
   linarith only [hl,mul_lt_mul_of_pos_left (hb _ h1 h2) ht]
 

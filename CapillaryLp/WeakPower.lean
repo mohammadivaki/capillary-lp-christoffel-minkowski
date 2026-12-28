@@ -1,5 +1,7 @@
 import CapillaryLp.SurfaceEstimates
 import CapillaryLp.EndpointResult
+import CapillaryLp.ReflectedHeight
+import CapillaryLp.AFUnique
 
 /-! # The estimates of Section 6 for weakly convex solutions -/
 noncomputable section
@@ -73,14 +75,30 @@ theorem section_6_estimates (hk : 1 ≤ k) (hkn : k < n) (hp : 1 < p) (hpk : p <
       ∀ α : ℝ≥0, α ≤ 1 → DerivativeBounds (Real.tan θ) α B m s := by
   have h := psi_path hφ.smooth hφ.pos k p
   obtain ⟨l,H,hl,hH,hb⟩ := h.bounds
-  obtain ⟨δ,M,hδ,hM,h₀⟩ := noncollapse hθ hk hkn.le hpk hl hH
+  obtain ⟨δ,M,hδ,hM,h₀⟩ := Wide.theorem_3_11_reflection hθ hk hkn.le hpk hl hH
   obtain ⟨B,hB,h₁⟩ := h.every hθ.tan_pos hk hkn hpk m
   refine ⟨δ*Real.cos θ,M,B,mul_pos hδ hθ.cos_pos,hM,hB,fun q hq s hs => ?_⟩
   have ha := hφ.power hk hp.le hq.1
   obtain ⟨u,hu,he,hd,heq⟩ := hs.smooth_rep hθ hk hkn hq.1 (hq.2.trans_lt hpk) ha
-  have ht := (h₀ _ _ q hu (hb _ hq) hq.1 hq.2).2.2 he
-  refine ⟨fun x hx => by rw [← heq hx]; exact ht _ hx,hs.strict hθ hk hkn hq.1 ha,?_,
+  let Ψ := psi k p φ q ∘ coordinates (Real.tan θ)
+  have hc : EqOn (psi k p φ q) (Wide.pull θ Ψ) (disk n (Real.tan θ)) := by
+    intro x _
+    simp [Wide.pull,Ψ]
+  have hΨ : Wide.BoundedOnCap θ l H Ψ := by
+    intro y hy
+    obtain ⟨x,hx,rfl⟩ := (Wide.zeta_bijective n hθ).surjOn hy
+    change l ≤ Wide.pull θ Ψ x ∧ Wide.pull θ Ψ x ≤ H
+    rw [← hc hx]
+    exact hb q hq x hx
+  have hn : 0 < n := by omega
+  have hΓ := (Wide.onCap_iff hθ hc).mpr (hu.surface_solution hθ hn hkn.le hd he)
+  obtain ⟨K,ν,hν⟩ := hΓ.prescribed hθ hn hkn.le
+  obtain ⟨_,_,_,ht⟩ := h₀ _ K ν Ψ q hν hΓ.1 hΨ hq
+  have hs' := hu.cap.supports.unique (Wide.support_pull hν.surface hθ)
+  refine ⟨fun x hx => ?_,hs.strict hθ hk hkn hq.1 ha,?_,
     fun α ha => (h₁ q hq u hu he hd α ha).congr heq⟩
+  · rw [← heq hx,hs' hx]
+    exact ht _ ((Wide.zeta_bijective n hθ).mapsTo hx)
   exact (show ContDiffOn ℝ ∞ (support u) (disk n (Real.tan θ)) from
     fun _ hx => (smooth_support hd _ hx).contDiffWithinAt).congr heq.symm
 

@@ -14,16 +14,16 @@ formalization:
   tauceti_rev: "8da081f38942c3b2b4930ac863f772106d6ef9d8"
   mathlib_rev: "b19a33db3379b26e9dd8e640ee93c4f0548fca0a"
   library: "CapillaryLp"
-  library_modules: 594
-  source_lines: 55895
+  library_modules: 616
+  source_lines: 58591
   numbered_items: 25
-  declaration_entries: 7583
-  theorem_entries: 6182
+  declaration_entries: 7884
+  theorem_entries: 6464
   identical_repetitions: 12
   runtime_implementations: 8
-  kernel_replayed: 7563
-  main_proofs_traced: 24
-  declaration_references_checked: 73
+  kernel_replayed: 7864
+  main_proofs_traced: 37
+  declaration_references_checked: 106
   sorry_count: 0
   admit_count: 0
   custom_axioms: []
@@ -46,6 +46,8 @@ results:
         file: "CapillaryLp/GraphResult.lean"
       - name: "CapillaryLp.theorem_1_1"
         file: "CapillaryLp/Main.lean"
+      - name: "CapillaryLp.theorem_1_1_by_continuity"
+        file: "CapillaryLp/OnCap.lean"
   - paper_ref: "Definition 2.1"
     page: 3
     declarations:
@@ -110,20 +112,30 @@ results:
   - paper_ref: "Lemma 3.1"
     page: 11
     declarations:
-      - name: "CapillaryLp.Wide.lemma_3_1"
-        file: "CapillaryLp/PrescribedHeight.lean"
       - name: "CapillaryLp.Wide.lemma_3_1_integral"
         file: "CapillaryLp/IntegralUpper.lean"
+      - name: "CapillaryLp.lemma_3_1_integral"
+        file: "CapillaryLp/DiskIntegralUpper.lean"
+      - name: "CapillaryLp.Solves.moment_comparison"
+        file: "CapillaryLp/DiskMoments.lean"
+      - name: "CapillaryLp.Solves.moment_holder"
+        file: "CapillaryLp/MomentHolder.lean"
+      - name: "CapillaryLp.Wide.lemma_3_1"
+        file: "CapillaryLp/PrescribedHeight.lean"
   - paper_ref: "Proposition 3.2"
     page: 12
     declarations:
       - name: "CapillaryLp.Wide.proposition_3_2"
         file: "CapillaryLp/PrescribedRatio.lean"
+      - name: "CapillaryLp.proposition_3_2"
+        file: "CapillaryLp/Ratio.lean"
   - paper_ref: "Lemma 3.3"
     page: 12
     declarations:
       - name: "CapillaryLp.Wide.lemma_3_3"
         file: "CapillaryLp/PrescribedHeight.lean"
+      - name: "CapillaryLp.lemma_3_3"
+        file: "CapillaryLp/Touch.lean"
   - paper_ref: "Theorem 3.4"
     page: 13
     declarations:
@@ -146,6 +158,8 @@ results:
     declarations:
       - name: "CapillaryLp.Steiner.lemma_3_7"
         file: "CapillaryLp/SubspaceSupport.lean"
+      - name: "CapillaryLp.Steiner.area_vanish_by_tubes"
+        file: "CapillaryLp/TubeDimension.lean"
   - paper_ref: "Lemma 3.8"
     page: 16
     declarations:
@@ -161,11 +175,23 @@ results:
     declarations:
       - name: "CapillaryLp.Steiner.lemma_3_10"
         file: "CapillaryLp/BeltSupport.lean"
+      - name: "CapillaryLp.Steiner.component_support_bounds"
+        file: "CapillaryLp/BeltSupport.lean"
+      - name: "CapillaryLp.Steiner.support_near_by_symmetry"
+        file: "CapillaryLp/BeltSupport.lean"
   - paper_ref: "Theorem 3.11"
     page: 17
     declarations:
       - name: "CapillaryLp.Wide.theorem_3_11_reflection"
         file: "CapillaryLp/ReflectedHeight.lean"
+      - name: "CapillaryLp.Double.limit_contradiction"
+        file: "CapillaryLp/ReflectedSequence.lean"
+      - name: "CapillaryLp.Steiner.no_horizontal_limit"
+        file: "CapillaryLp/AreaObstruction.lean"
+      - name: "CapillaryLp.Steiner.belt_limits"
+        file: "CapillaryLp/SmallBelt.lean"
+      - name: "CapillaryLp.Steiner.top_support_by_polytopes"
+        file: "CapillaryLp/SubspaceApproximation.lean"
       - name: "CapillaryLp.Wide.theorem_3_11"
         file: "CapillaryLp/PrescribedHeight.lean"
   - paper_ref: "Lemma 4.1"
@@ -173,6 +199,16 @@ results:
     declarations:
       - name: "CapillaryLp.Wide.lemma_4_1"
         file: "CapillaryLp/PrescribedRegularity.lean"
+      - name: "CapillaryLp.DataPath.radius_bound"
+        file: "CapillaryLp/Radii.lean"
+      - name: "CapillaryLp.TraceEstimate.interior"
+        file: "CapillaryLp/TraceInterior.lean"
+      - name: "CapillaryLp.TraceEstimate.laplace_inequality"
+        file: "CapillaryLp/TraceInterior.lean"
+      - name: "CapillaryLp.TraceEstimate.boundary"
+        file: "CapillaryLp/TraceBoundary.lean"
+      - name: "CapillaryLp.TraceEstimate.minor_maclaurin"
+        file: "CapillaryLp/TraceMinors.lean"
   - paper_ref: "Proposition 4.2"
     page: 21
     declarations:
@@ -183,6 +219,18 @@ results:
     declarations:
       - name: "CapillaryLp.Wide.theorem_5_1"
         file: "CapillaryLp/CapFullRank.lean"
+      - name: "CapillaryLp.RankEquation.cap"
+        file: "CapillaryLp/RankStrict.lean"
+      - name: "CapillaryLp.RankEquation.viscosity_inequality"
+        file: "CapillaryLp/RankViscosity.lean"
+      - name: "CapillaryLp.RankEquation.strong_minimum"
+        file: "CapillaryLp/RankStrict.lean"
+      - name: "CapillaryLp.RankEquation.parallel_null"
+        file: "CapillaryLp/RankRim.lean"
+      - name: "CapillaryLp.RankEquation.hopf_geodesic"
+        file: "CapillaryLp/RankGeodesic.lean"
+      - name: "CapillaryLp.RankEquation.hopf_contradiction"
+        file: "CapillaryLp/RankGeodesic.lean"
   - paper_ref: "Lemma 6.1"
     page: 25
     declarations:
@@ -190,13 +238,21 @@ results:
         file: "CapillaryLp/FrechetResult.lean"
       - name: "CapillaryLp.DiskSpace.lemma_6_1_frechet"
         file: "CapillaryLp/FrechetResult.lean"
+      - name: "CapillaryLp.DiskSpace.FamilySystem.initial_iso"
+        file: "CapillaryLp/LLNInitial.lean"
+      - name: "CapillaryLp.DiskSpace.Background.initial_fredholm"
+        file: "CapillaryLp/SigmaIso.lean"
   - paper_ref: "Section 6"
     page: 23
     degree_page: 24
     degree_source: "Li, Liu and Nguyen (2017), Section 3, (3.1), (3.2), (3.8) and Theorem 2 for the capillary coefficients"
     degree_url: "https://doi.org/10.1007/s11784-016-0382-0"
     declarations:
+      - name: "CapillaryLp.section_6_estimates"
+        file: "CapillaryLp/WeakPower.lean"
       - name: "CapillaryLp.DiskSpace.section_6_lln"
+        file: "CapillaryLp/LLNCap.lean"
+      - name: "CapillaryLp.DiskSpace.exists_surface_by_lln"
         file: "CapillaryLp/LLNCap.lean"
       - name: "CapillaryLp.DiskSpace.LLN.continuation_from_one"
         file: "CapillaryLp/LLNCap.lean"
@@ -248,13 +304,23 @@ results:
         file: "CapillaryLp/LLNComputation.lean"
       - name: "CapillaryLp.DiskSpace.LLN.degree_of_initial"
         file: "CapillaryLp/LLNSectionSix.lean"
+      - name: "CapillaryLp.Wide.key_inequalities"
+        file: "CapillaryLp/KeyInequalities.lean"
+      - name: "CapillaryLp.Wide.cross_holder"
+        file: "CapillaryLp/KeyInequalities.lean"
+      - name: "CapillaryLp.Wide.power_comparison"
+        file: "CapillaryLp/HolderComparison.lean"
+      - name: "CapillaryLp.Wide.OnCap.unique_af"
+        file: "CapillaryLp/AFUnique.lean"
+      - name: "CapillaryLp.Wide.prescribed_unique_af"
+        file: "CapillaryLp/AFUnique.lean"
+      - name: "CapillaryLp.Wide.solution_scale_one"
+        file: "CapillaryLp/AFUnique.lean"
+      - name: "CapillaryLp.Wide.prescribed_unique"
+        file: "CapillaryLp/IntegralUnique.lean"
       - name: "CapillaryLp.DiskSpace.section_6_degree"
         file: "CapillaryLp/DegreeContinuation.lean"
       - name: "CapillaryLp.DiskSpace.Frozen.continuation"
         file: "CapillaryLp/DegreeContinuation.lean"
       - name: "CapillaryLp.DiskSpace.section_6_fourth"
         file: "CapillaryLp/PowerEquation.lean"
-      - name: "CapillaryLp.Wide.prescribed_unique_af"
-        file: "CapillaryLp/AFUnique.lean"
-      - name: "CapillaryLp.Wide.prescribed_unique"
-        file: "CapillaryLp/IntegralUnique.lean"

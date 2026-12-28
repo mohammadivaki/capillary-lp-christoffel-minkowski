@@ -107,7 +107,37 @@ theorem prescribed_unique_af (hθ : Acute θ) (hk : 1 ≤ k) (hkn : k < n)
     exact (ha.value hx).symm.trans ((congrArg (· / w x) (hu' hx).symm).trans (hb.value hx))
   exact ⟨he',support_determines h.surface h'.surface (of_acute hθ) hn he'⟩
 
+/-- The support of an even solution is positive on the whole cap. -/
+theorem OnCap.prescribed (h : OnCap θ k p Φ Γ) (hθ : Acute θ) (hn : 0 < n) (hk : k ≤ n) :
+    ∃ K ν, PrescribedCap θ k p Φ Γ K ν := by
+  obtain ⟨he,K,ν,hΓ,hf⟩ := h
+  obtain ⟨u,hu,_,hg,_,ha⟩ := affine_of_surface hΓ hn hθ
+  have heu := (hu.even_iff hθ.tan_pos).mp (hg ▸ he)
+  have hpos : Positive (Real.tan θ) u := fun _ hx => hu.support_pos hn hθ.tan_pos heu hx
+  refine ⟨K,ν,(prescribed_iff hΓ hn hθ hk ?_).mpr hf⟩
+  intro q hq
+  obtain ⟨x,hx,rfl⟩ := (zeta_bijective n hθ).surjOn hq
+  exact (support_pos hpos x hx).trans_eq (ha.value hx)
+
+/-- Uniqueness in §6, including the equality case of Alexandrov–Fenchel. -/
+theorem OnCap.unique_af (h : OnCap θ k p Φ Γ) (h' : OnCap θ k p Φ Λ)
+    (hθ : Acute θ) (hk : 1 ≤ k) (hkn : k < n) (hp : 1 < p) (hpk : p < k+1) :
+    Γ = Λ := by
+  obtain ⟨_,_,hu⟩ := h.prescribed hθ (by omega) hkn.le
+  obtain ⟨_,_,hv⟩ := h'.prescribed hθ (by omega) hkn.le
+  exact (prescribed_unique_af hθ hk hkn hp hpk hu hv h.1 h'.1).2.1
+
 end Wide
+
+theorem SurfaceSolution.unique_af {Λ : Set (E (n+1))} (h : SurfaceSolution θ k p φ Λ)
+    (h' : SurfaceSolution θ k p φ Γ) (hθ : Acute θ) (hk : 1 ≤ k) (hkn : k < n)
+    (hp : 1 < p) (hpk : p < k+1) : Λ = Γ := by
+  let Φ := φ ∘ coordinates (Real.tan θ)
+  have he : EqOn φ (Wide.pull θ Φ) (disk n (Real.tan θ)) := by
+    intro x _
+    simp only [Φ,Wide.pull,Function.comp_apply,coordinates_zeta]
+  exact ((Wide.onCap_iff hθ he).mpr h).unique_af ((Wide.onCap_iff hθ he).mpr h')
+    hθ hk hkn hp hpk
 
 end CapillaryLp
 

@@ -1,14 +1,5 @@
 $ lake build CapillaryLp
-✔ [15334/15353] Built CapillaryLp.LLNObliqueLift (11s)
-✔ [15337/15353] Built CapillaryLp.LLNObliqueWeight (1.9s)
-✔ [15338/15353] Built CapillaryLp.LLNKernelNormalize (1.8s)
-✔ [15341/15353] Built CapillaryLp.LLNObliqueCompact (1.6s)
-✔ [15343/15353] Built CapillaryLp.LLNOblique (1.5s)
-✔ [15345/15353] Built CapillaryLp.LLNKernel (1.4s)
-✔ [15347/15353] Built CapillaryLp.LLNUniform (1.5s)
-✔ [15349/15353] Built CapillaryLp.LLNCap (5.0s)
-✔ [15351/15353] Built CapillaryLp (1.4s)
-Build completed successfully (15353 jobs).
+Build completed successfully (15397 jobs).
 
 $ lake env lean Verify.lean
 Lean generated the runtime implementation CapillaryLp.DiskSpace.Mixed._unsafe_rec.
@@ -19,11 +10,13 @@ Lean generated the runtime implementation CapillaryLp.DiskSpace.orders._unsafe_r
 Lean generated the runtime implementation CapillaryLp.DiskSpace.Regular._unsafe_rec.
 Lean generated the runtime implementation CapillaryLp.DiskSpace.HolderModel.build._unsafe_rec.
 Lean generated the runtime implementation CapillaryLp.DiskSpace.UniformRegular._unsafe_rec.
-Checked 7583 declarations, including 6182 theorems, in 594 modules.
+Checked 7884 declarations, including 6464 theorems, in 616 modules.
 Axioms used by the library: [Quot.sound, Classical.choice, propext]
-Traced 24 proofs.
+Traced 37 proofs.
+All four formulations use the reflection, trace, strict convexity, LLN17 and Alexandrov–Fenchel arguments.
 Both degree arguments start from existence at q = 1.
 The LLN17 continuation uses the proved uniform isomorphism and is independent of the affine degree argument.
+'CapillaryLp.theorem_1_1' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CapillaryLp.theorem_1_1_by_lln17' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CapillaryLp.DiskSpace.section_6_lln' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CapillaryLp.DiskSpace.LLN.continuation_from_one' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -54,10 +47,10 @@ The LLN17 continuation uses the proved uniform isomorphism and is independent of
 'CapillaryLp.DiskSpace.lemma_6_1_frechet' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CapillaryLp.DiskSpace.section_6_fourth' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CapillaryLp.Wide.prescribed_unique_af' depends on axioms: [propext, Classical.choice, Quot.sound]
-Verified 73 declaration references in formalization.yaml.
+Verified 106 declaration references in formalization.yaml.
 
 $ lake env lean --run Replay.lean
 Found 12 repeated entries with identical declarations.
-Replaying 594 modules over 101 direct external imports.
-Kernel replay passed for 7563 declarations.
+Replaying 616 modules over 102 direct external imports.
+Kernel replay passed for 7864 declarations.
 Lean omitted 8 runtime implementations.

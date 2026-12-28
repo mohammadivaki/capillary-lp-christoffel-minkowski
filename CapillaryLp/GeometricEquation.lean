@@ -1,5 +1,5 @@
 import CapillaryLp.GaussResult
-import CapillaryLp.SurfaceResult
+import CapillaryLp.SurfaceSolution
 import CapillaryLp.Touch
 import CapillaryLp.Noncollapse
 

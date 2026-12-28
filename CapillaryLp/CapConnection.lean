@@ -1,4 +1,4 @@
-import CapillaryLp.CapMain
+import CapillaryLp.OnCap
 import CapillaryLp.Higher
 
 /-! # The induced metric and the Levi-Civita connection of the translated sphere -/

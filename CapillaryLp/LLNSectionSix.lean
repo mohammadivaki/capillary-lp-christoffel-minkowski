@@ -1,8 +1,9 @@
 import CapillaryLp.LLNCompact
+import CapillaryLp.LLNInitial
 import CapillaryLp.LLNComputation
 import CapillaryLp.LLNRobin
 import CapillaryLp.LLNSphere
-import CapillaryLp.CapMain
+import CapillaryLp.OnCap
 
 /-! # The initial index and the homotopy of Hu and Ivaki, Section 6 -/
 noncomputable section
@@ -49,7 +50,7 @@ def DegreeResult (F : FamilySystem O H p φ) (hθ : Acute θ)
 
 theorem degree_of_initial (F : FamilySystem O H p φ)
     (h : Operators.Margin M k p φ C c δ) (hr : C < r)
-    (hk : 1 ≤ k) (hkn : k < n) (hp : 1 < p) (hpk : p < k+1)
+    (hk : 1 ≤ k) (hkn : k < n) (hp : 1 < p) (_hpk : p < k+1)
     (hθ : Acute θ) (hφ : Admissible θ k p φ)
     (hv : ContDiff ℝ ∞ v) (he : EvenOn (Real.tan θ) v)
     (hs : Solves (Real.tan θ) k 1 (psi k p φ 1) v)
@@ -67,15 +68,14 @@ theorem degree_of_initial (F : FamilySystem O H p φ)
     obtain ⟨w,hw',hw₁⟩ := Operators.closed_weak h.lower hkn.le (subset_closure hzm)
       ((F.closed_zero h.lower (subset_closure hzm)).mp hzf)
     have hsol := hw₁.solves hθ hk hkn le_rfl (hφ.power hk hp.le le_rfl)
-    have hv' := hsol.unique_even hs hθ.tan_pos hk hkn le_rfl (hp.trans hpk) hw₁.lift_even he
+    have hv' := hsol.unique_one hs hθ.tan_pos hk hkn hw₁.lift_even he
     refine M.ext_even hθ.tan_pos (hw'.trans (EqOn.trans ?_ heq.symm))
     intro x hx
     exact (congrFun (support_lift w) x).symm.trans (congrArg (· / CapillaryLp.w x) (hv' hx))
   have hb : Background (Real.tan θ) k v := ⟨hk,hkn,hd,hs.cap,hs.pos,he⟩
-  have hi := F.bijective hb hs le_rfl (hp.trans hpk) heq
   exact ⟨z₀,compute (homotopy F hD hQ h hr hk hkn hφ) hp.le hz hz' hun
     (F.has_deriv 1 (FamilySystem.closed_pos h.lower (subset_closure hz)))
-    (ContinuousLinearMap.isInvertible_iff_bijective.mpr hi)⟩
+    (F.initial_iso hb hs heq)⟩
 
 /-- The uniform fourth-order isomorphism for the coefficient family of Section 6. -/
 def CommonShift (n : ℕ) (θ : ℝ) (α : ℝ≥0) : Prop :=

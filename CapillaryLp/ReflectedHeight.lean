@@ -1,4 +1,5 @@
 import CapillaryLp.ReflectedSequence
+import CapillaryLp.IntegralUpper
 import CapillaryLp.PrescribedHeight
 
 /-! # Theorem 3.11 by reflection, weak convergence and the subspace formula -/
@@ -70,7 +71,7 @@ theorem theorem_3_11_reflection (hθ : Acute θ) (hk : 1 ≤ k) (hkn : k ≤ n) 
       Q ∈ Icc 1 p → HeightBounds θ δ M Γ ν := by
   have hn : 0 < n := by omega
   obtain ⟨δ,hδ,hd⟩ := Double.positive_height hθ hk hkn hp hl hH
-  obtain ⟨M,hM,hm⟩ := lemma_3_1 hn hθ hkn hp hl hH
+  obtain ⟨M,hM,hm⟩ := lemma_3_1_integral hθ hk hkn hp hl H
   refine ⟨δ,M,hδ,hM,fun Γ K ν Φ Q h he hΦ hQ => ?_⟩
   obtain ⟨u,hu,_,_,_,ha,hs⟩ := h.chart hn hθ hkn
   have hev : EvenOn (Real.tan θ) u := by simpa only [lift_support] using hs.even he

@@ -1,3 +1,4 @@
+import CapillaryLp.LLNCompactValue
 import CapillaryLp.FrozenOperator
 
 /-! # Uniform Hölder bounds and the norm on the closed ball -/
@@ -13,19 +14,6 @@ open HolderModel
 variable {ι : Type} {n m : ℕ} {R : ℝ} {α : ℝ≥0}
     {X : Type} [NormedAddCommGroup X] [NormedSpace ℝ X]
 
-
-private theorem holder_norm_bound {v : ι → H n R α X}
-    (hu : Uniform α (fun i => raw (v i)) (disk n R)) :
-    ∃ B : ℝ, ∀ i, ‖v i‖ ≤ B := by
-  obtain ⟨K,M,h⟩ := hu
-  refine ⟨M + (K:ℝ),fun i => ?_⟩
-  refine HolderSpace.norm_le_of_norm_le_of_holderWith M.coe_nonneg ?_ ?_
-  · intro p
-    rw [← raw_coe]
-    exact (h i).2 p p.property
-  · intro p q
-    rw [← raw_coe (v i) p,← raw_coe (v i) q]
-    exact (h i).1 p p.property q q.property
 
 theorem uniform_build_norm [CompleteSpace X] (hR : 0 < R)
     {v : ι → (build n R α m X).Carrier}

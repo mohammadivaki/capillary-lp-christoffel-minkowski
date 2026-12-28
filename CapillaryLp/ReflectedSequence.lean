@@ -1,4 +1,5 @@
 import CapillaryLp.AreaObstruction
+import CapillaryLp.DiskIntegralUpper
 import CapillaryLp.ReflectedArea
 import CapillaryLp.Touch
 
@@ -40,15 +41,16 @@ theorem controls (hn : 0 < n) (hθ : Acute θ) (hk : k ≤ n) (hl : 0 < l)
       area_lower hk (hu i) (ht i) (hφ i) (hp i) hc hh (hs.trans (cap_inclusion n hθ)) hw⟩
 
 theorem limit_contradiction (hθ : Acute θ) (hk : 1 ≤ k) (hkn : k ≤ n) (hp : p < k+1)
-    (hl : 0 < l) (hH : 0 < H)
+    (hl : 0 < l) (_hH : 0 < H)
     (hu : ∀ i, Solves (Real.tan θ) k (P i) (Φ i) (U i))
     (he : ∀ i, EvenOn (Real.tan θ) (U i))
     (hφ : ∀ i, Between (Real.tan θ) l H (Φ i)) (hP : ∀ i, P i ∈ Icc 1 p)
     (ht : Tendsto (fun i => U i 0) atTop (𝓝 0)) :
     False := by
   have hn : 0 < n := by omega
-  obtain ⟨_,M,_,_,hm,hb⟩ := uniform_maximum hn hθ.tan_pos hkn hp hl hH
-  have hmax (i : ℕ) := (hb _ _ _ (hu i) (hφ i) (hP i).1 (hP i).2).2
+  obtain ⟨M,hM,hb⟩ := lemma_3_1_integral hθ.tan_pos hk hkn hp hl H
+  have hm := hM.le
+  have hmax (i : ℕ) := hb _ _ _ (hu i) (hφ i) (hP i)
   obtain ⟨K,ψ,hψ,hA⟩ := selection hn hθ.tan_pos (zero_le_one.trans hm)
     (fun i => (hu i).cap) hmax
   have hu' (i : ℕ) := (hu (ψ i)).cap

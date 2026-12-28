@@ -1,5 +1,4 @@
 import CapillaryLp.DistanceLimit
-import CapillaryLp.BarrierChoice
 import PaperLib.Geometry.Convex.SteinerPoint
 
 /-! # A positive support bound in the span of a Hausdorff limit -/
@@ -56,10 +55,13 @@ theorem positive_span (hk : symmetric K) (hl : L = Submodule.span ℝ (K : Set V
     ∃ c > 0, ∀ ξ : L, ‖ξ‖ = 1 → 2*c ≤ K.innerSupportFun ξ := by
   have hc : Continuous (fun ξ : L => K.innerSupportFun ξ) :=
     K.lipschitzWith_innerSupportFun.continuous.comp continuous_subtypeVal
-  obtain ⟨d,hd,he⟩ := compact_positive (isCompact_sphere (0:L) 1) hc.continuousOn
-    (fun ξ hξ => support_pos hk (hl ▸ ξ.2) (mem_sphere_zero_iff_norm.mp hξ))
-  refine ⟨d/2,by positivity,fun ξ hξ => ?_⟩
+  rcases (sphere (0:L) 1).eq_empty_or_nonempty with h|h
+  · exact ⟨1,one_pos,fun ξ hξ =>
+      (notMem_empty ξ (h ▸ mem_sphere_zero_iff_norm.mpr hξ)).elim⟩
+  obtain ⟨η,hη,he⟩ := (isCompact_sphere (0:L) 1).exists_isMinOn h hc.continuousOn
+  have hd := support_pos hk (hl ▸ η.2) (mem_sphere_zero_iff_norm.mp hη)
+  refine ⟨_,half_pos hd,fun ξ hξ => ?_⟩
   rw [mul_div_cancel₀ _ (by norm_num : (2:ℝ) ≠ 0)]
-  exact he _ (mem_sphere_zero_iff_norm.mpr hξ)
+  exact he (mem_sphere_zero_iff_norm.mpr hξ)
 
 end CapillaryLp.Steiner

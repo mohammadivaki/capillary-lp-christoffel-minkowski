@@ -1,3 +1,4 @@
+import CapillaryLp.LLNCompactValue
 import CapillaryLp.LLNFredholm
 import CapillaryLp.LLNKernelNorm
 
@@ -24,39 +25,6 @@ variable {B : HolderModel n R α m ℝ} {M : HolderModel n R α 4 ℝ}
     {N : HolderModel n R α 2 ℝ} {H : HolderModel n R α 3 ℝ}
     {G : HolderModel n R α 0 ℝ} {L : HolderModel n R α 1 ℝ}
     {d t : ℝ} {A : E n → DualMat n} {β : E n → E n}
-
-theorem dominated_compact [CompleteSpace Y] {D : X →L[ℝ] Y} {B : X →L[ℝ] Z}
-    (hi : Function.Injective B) (hc : IsCompact (closure (B '' closedBall 0 1)))
-    (hb : ∃ C : ℝ, ∀ x : {x : X // ‖B x‖ ≤ 1}, ‖D x.val‖ ≤ C) :
-    IsCompactOperator D := by
-  obtain ⟨C,hC⟩ := hb
-  have hh (x : X) : ‖D x‖ ≤ (C.toNNReal:ℝ) * ‖B x‖ := by
-    by_cases h : B x = 0
-    · simp [hi (h.trans (map_zero B).symm)]
-    have hz : ‖B (‖B x‖⁻¹ • x)‖ ≤ 1 := by
-      rw [map_smul,norm_smul,norm_inv,Real.norm_of_nonneg (norm_nonneg _),
-        inv_mul_cancel₀ (norm_ne_zero_iff.mpr h)]
-    have he : ‖D (‖B x‖⁻¹ • x)‖ ≤ (C.toNNReal:ℝ) := (hC ⟨_,hz⟩).trans (Real.le_coe_toNNReal _)
-    rwa [map_smul,norm_smul,norm_inv,Real.norm_of_nonneg (norm_nonneg _),inv_mul_le_iff₀
-      (norm_pos_iff.mpr h),mul_comm] at he
-  let f (z : range B) := D z.property.choose
-  have he (z : range B) : B z.property.choose = z.val := z.property.choose_spec
-  have hl : LipschitzWith C.toNNReal f := by
-    refine LipschitzWith.of_dist_le_mul fun x y => ?_
-    have h := hh (x.property.choose - y.property.choose)
-    rwa [map_sub,map_sub,he x,he y,← dist_eq_norm,← dist_eq_norm] at h
-  let S := (Subtype.val : range B → Z) ⁻¹' (B '' closedBall 0 1)
-  have ht : TotallyBounded S := by
-    apply (totallyBounded_image_iff (isUniformInducing_val (range B))).mp
-    exact hc.totallyBounded.subset (image_preimage_subset _ _ |>.trans subset_closure)
-  apply (isCompactOperator_iff_exists_mem_nhds_isCompact_closure_image _).mpr
-  refine ⟨_,closedBall_mem_nhds _ zero_lt_one,isCompact_iff_totallyBounded_isComplete.mpr
-    ⟨?_ ,isClosed_closure.isComplete⟩⟩
-  apply TotallyBounded.closure
-  apply (ht.image hl.uniformContinuous).subset
-  rintro _ ⟨x,hx,rfl⟩
-  let z : range B := ⟨B x,x,rfl⟩
-  exact ⟨z,⟨x,hx,rfl⟩,congrArg D (hi (he z))⟩
 
 theorem norm_even (B : HolderModel n R α m ℝ) (hr : RangeCondition R α)
     {z : ι → B.Even} (hu : UniformRegular R α m (fun i => B.function (z i))) :
