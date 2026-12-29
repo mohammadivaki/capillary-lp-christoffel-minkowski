@@ -1,4 +1,4 @@
-$ lake build CapillaryLp
+$ lake build
 Build completed successfully (15459 jobs).
 
 $ lake env lean Verify.lean
@@ -61,6 +61,7 @@ Verified 212 declaration references in formalization.yaml.
 
 $ lake env lean --run Replay.lean
 Found 14 repeated entries with identical declarations.
+Declarations identical to external imports: 0.
 Replaying 647 modules over 105 direct external imports.
 Kernel replay passed for 8388 declarations.
 Lean omitted 8 runtime implementations.
