@@ -57,16 +57,24 @@ The declarations below belong to the namespace `CapillaryLp`. The [proof guide](
 - [Theorem 3.5](CapillaryLp/LiftingFormula.lean#L46), [Lemma 3.6](CapillaryLp/BeltFormula.lean#L51) and [Lemma 3.7](CapillaryLp/SubspaceSupport.lean#L23) · Area measures of convex sets in a proper subspace and the measure of a spherical belt.
 - [Lemma 3.8](CapillaryLp/SphericalMeasure.lean#L66), [Corollary 3.9](CapillaryLp/SubspaceSupport.lean#L47) and [Lemma 3.10](CapillaryLp/BeltSupport.lean#L114) · The formula for polytopes, the support of the area measure and a lower bound for the support function on a closed belt.
 - [Theorem 3.11](CapillaryLp/ReflectedHeight.lean#L67) · The reflection argument yields lower bounds for the height and support function of even hypersurfaces.
-- [Lemma 4.1](CapillaryLp/PrescribedRegularity.lean#L62) and [Proposition 4.2](CapillaryLp/PrescribedRegularity.lean#L80) · The [covariant commutation formula](CapillaryLp/TraceLaplacian.lean#L66) and the [boundary estimate for $F^{\mu\mu}$](CapillaryLp/ConormalMinor.lean#L114-L173) bound the sum of the principal radii. Proposition 4.2 bounds the higher derivatives.
-- [Theorem 5.1](CapillaryLp/CapFullRank.lean#L79) · The [spherical viscosity inequality](CapillaryLp/RankCovariant.lean#L74) and the [Hopf estimate](CapillaryLp/RankGeodesic.lean#L17) imply strict convexity. At the boundary, the proof derives the [tangential sum](CapillaryLp/RankBoundary.lean#L110) before setting [$\tau_{\mu\mu}=0$](CapillaryLp/RankRim.lean#L28).
+- [Lemma 4.1](CapillaryLp/PrescribedRegularity.lean#L62) and [Proposition 4.2](CapillaryLp/PrescribedRegularity.lean#L80) · The [covariant commutation formula](CapillaryLp/TraceLaplacian.lean#L66) and the [boundary estimate](CapillaryLp/ConormalMinor.lean#L114-L173) for $F^{\mu\mu}$ bound the sum of the principal radii. Proposition 4.2 bounds the higher derivatives.
+- [Theorem 5.1](CapillaryLp/CapFullRank.lean#L79) · The [spherical viscosity inequality](CapillaryLp/RankCovariant.lean#L74) and the [Hopf estimate](CapillaryLp/RankGeodesic.lean#L17) imply strict convexity. At the boundary, the proof derives the [tangential sum](CapillaryLp/RankBoundary.lean#L110) before [setting](CapillaryLp/RankRim.lean#L28) $\tau_{\mu\mu}=0$.
 
 </details>
 
 <details>
 <summary>§6 · Existence, linearization and uniqueness, pp. 23–25</summary>
 
-- [Degree construction, p. 24](CapillaryLp/LLNCap.lean#L39) · For $1\leq q\leq p$, the datum is $\psi_q=\phi^{(q+k-1)/(p+k-1)}$. The [construction of Li, Liu and Nguyen](CapillaryLp/LLNFormula.lean#L39) reduces the boundary value problem to finding a zero of $s\mapsto s+K(q,s)$, where $K$ is the [compact map](CapillaryLp/LLNReduction.lean#L21).
-- [Lemma 6.1](CapillaryLp/RobinRegularity.lean#L93) · The full pair $(L,-M)$ has [Fredholm index zero](CapillaryLp/RobinFredholm.lean#L74) on the even spaces for $m=2$. The trivial kernel and [boundary regularity](CapillaryLp/RobinRegularity.lean#L65) imply the [isomorphism at $q=1$](CapillaryLp/LLNInitial.lean#L31) for $m=4$.
+- [Degree construction, p. 24](CapillaryLp/LLNCap.lean#L39) · For $1\leq q\leq p$, the datum is
+
+  <div align="center">
+
+  $\displaystyle \psi_q=\phi^{(q+k-1)/(p+k-1)}.$
+
+  </div>
+
+  The [construction of Li, Liu and Nguyen](CapillaryLp/LLNFormula.lean#L39) reduces the boundary value problem to finding a zero of $s\mapsto s+K(q,s)$, where $K$ is the [compact map](CapillaryLp/LLNReduction.lean#L21).
+- [Lemma 6.1](CapillaryLp/RobinRegularity.lean#L93) · The full pair $(L,-M)$ has [Fredholm index zero](CapillaryLp/RobinFredholm.lean#L74) on the even spaces for $m=2$. The trivial kernel and [boundary regularity](CapillaryLp/RobinRegularity.lean#L65) imply the [isomorphism](CapillaryLp/LLNInitial.lean#L31) at $q=1$ for $m=4$.
 - [Uniqueness, pp. 24–25](CapillaryLp/AFUnique.lean#L83) · The [two integral inequalities](CapillaryLp/KeyInequalities.lean#L187) and the [equality case](CapillaryLp/WideEquality.lean#L66) imply uniqueness.
 - The [proof by continuity](CapillaryLp/OnCap.lean#L84) and the [degree argument in the affine chart](CapillaryLp/DegreeContinuation.lean#L567) are additional proofs. The affine argument uses a different normalization.
 
@@ -78,7 +86,13 @@ The declarations below belong to the namespace `CapillaryLp`. The [proof guide](
 
 In [Theorem 2](https://sites.math.rutgers.edu/~yyli/2015b.pdf#page=5), Li, Liu and Nguyen assume that the oblique coefficients $b_i$ belong to $C^{1,\alpha}(\partial\Omega)$. In [Step 2 of the proof of Proposition 6.1](https://sites.math.rutgers.edu/~yyli/2015b.pdf#page=15), the expansion in (6.5) involves $\Delta_T b_i$, which need not exist classically under this assumption. The argument as written does not justify the dependence of the constants in (6.6) and (6.7) on the indicated norms alone.
 
-This regularity issue does not affect the proof in Section 6 of our paper. In stereographic coordinates, the [oblique coefficient](CapillaryLp/LLNPull.lean#L198) is $b_i(x)=x_i/\sin\theta$ on $\partial\Omega$, where $\Omega=B_{\tan(\theta/2)}(0)$. It is smooth and independent of $q$ and $s$. The [interior coefficients](CapillaryLp/LLNPrincipal.lean#L81) are uniformly bounded in $C^{2,\alpha}(\overline{\Omega})$. For this family, we prove the [uniform isomorphism](CapillaryLp/LLNUniform.lean#L35) and [relative compactness of the image](CapillaryLp/LLNCompact.lean#L77) of $K$ in Lean.
+This regularity issue does not affect the proof in Section 6 of our paper. In stereographic coordinates, the [oblique coefficient](CapillaryLp/LLNPull.lean#L198) is
+
+$$
+b_i(x)=\frac{x_i}{\sin\theta},\quad x\in\partial\Omega,\quad \Omega=B_{\tan(\theta/2)}(0).
+$$
+
+It is smooth and independent of $q$ and $s$. The [interior coefficients](CapillaryLp/LLNPrincipal.lean#L81) are uniformly bounded in $C^{2,\alpha}(\overline{\Omega})$. For this family, we prove the [uniform isomorphism](CapillaryLp/LLNUniform.lean#L35) and [relative compactness of the image](CapillaryLp/LLNCompact.lean#L77) of $K$ in Lean.
 
 - Y.-Y. Li, J. Liu and L. Nguyen, [*A degree theory for second order nonlinear elliptic operators with nonlinear oblique boundary conditions*](https://doi.org/10.1007/s11784-016-0382-0), J. Fixed Point Theory Appl. **19** (2017), 853–876. See [Section 3](https://sites.math.rutgers.edu/~yyli/2015b.pdf#page=4) for the construction of the degree.
 
