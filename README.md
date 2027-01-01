@@ -1,6 +1,6 @@
 # Formalization of `arXiv:2512.15464v3`
 
-> **Version formalized** · [arXiv:2512.15464v3](https://arxiv.org/abs/2512.15464v3) (30 November 2026). Page, theorem and equation numbers refer to the [29-page preprint](https://arxiv.org/pdf/2512.15464v3).
+> **Version formalized** · [arXiv:2512.15464v3](https://arxiv.org/abs/2512.15464v3) (30 November 2026). Numbering and page references follow the [29-page preprint](https://arxiv.org/pdf/2512.15464v3).
 
 Lean 4 (`v4.37.0`) formalization of *Capillary L<sub>p</sub>-Christoffel–Minkowski problem* by Yingxiang Hu and Mohammad N. Ivaki.
 
@@ -86,31 +86,37 @@ This regularity issue does not affect the proof in Section 6 of our paper. In st
 
 With [elan](https://github.com/leanprover/elan) installed, run the following commands at the repository root.
 
-1. `lake exe cache get`
-2. `lake build CapillaryLp`
-3. `lake env lean Verify.lean`
-4. `lake env lean --run Replay.lean`
+```sh
+lake exe cache get
+lake build CapillaryLp
+lake env lean Verify.lean
+lake env lean --run Replay.lean
+```
 
 The [toolchain](lean-toolchain) selects Lean 4.37.0. The [manifest](lake-manifest.json) pins [PaperLib](https://github.com/google-deepmind/formal-papers), [TauCeti](https://github.com/TauCetiProject/TauCeti) and [mathlib](https://github.com/leanprover-community/mathlib4).
 
-[Verify.lean](Verify.lean) checks all 8,410 declaration entries in 647 modules, traces 43 proofs and checks 212 declaration references in [formalization.yaml](formalization.yaml). The [dependency checks](Verify.lean#L580-L631) follow the proof of Theorem 1.1 through Lemma 4.1 for the family of data, Theorem 5.1 and Lemma 6.1. No proof contains `sorry` or `admit`. There are no custom axioms. The only axiom dependencies are `propext`, `Classical.choice` and `Quot.sound`.
+[Verify.lean](Verify.lean) checks all 8,410 declaration entries in 647 modules, traces 43 proofs and checks 212 declaration references in [formalization.yaml](formalization.yaml). The [dependency checks](Verify.lean#L580-L631) follow the proof of Theorem 1.1 through Lemma 4.1 for the family of data, Theorem 5.1 and Lemma 6.1. No proof contains `sorry` or `admit`. There are no custom axioms. The only axioms used are `propext`, `Classical.choice` and `Quot.sound`.
 
 [Replay.lean](Replay.lean) rechecks 8,388 distinct declarations in the Lean kernel over the external imports. The remaining entries consist of 14 identical repetitions and 8 compiler-generated runtime implementations. The axiom audit includes the runtime implementations. See the [verification transcript](VERIFICATION.txt) and [checksums](SHA256SUMS).
 
 <details>
-<summary>Inspect the theorem statements and axioms in Lean</summary>
+<summary>Inspect the main results in Lean</summary>
 
-`import CapillaryLp`<br>
-`open CapillaryLp`<br>
-`#check theorem_1_1`<br>
-`#check theorem_1_1_by_lln17`<br>
-`#check DiskSpace.section_6_lln`<br>
-`#check DiskSpace.LLN.continuation_from_one`<br>
-`#check DiskSpace.LLN.uniform_iso`<br>
-`#check DiskSpace.LLN.K_compact`<br>
-`#check theorem_1_1_on_cap`<br>
-`#check theorem_1_1_by_degree`<br>
-`#print axioms theorem_1_1_by_lln17`<br>
-`#print axioms DiskSpace.LLN.continuation_from_one`
+```lean
+import CapillaryLp
+open CapillaryLp
+
+#check theorem_1_1
+#check theorem_1_1_by_lln17
+#check DiskSpace.section_6_lln
+#check DiskSpace.LLN.continuation_from_one
+#check DiskSpace.LLN.uniform_iso
+#check DiskSpace.LLN.K_compact
+#check theorem_1_1_on_cap
+#check theorem_1_1_by_degree
+
+#print axioms theorem_1_1_by_lln17
+#print axioms DiskSpace.LLN.continuation_from_one
+```
 
 </details>
